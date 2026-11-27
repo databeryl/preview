@@ -1,4 +1,4 @@
-{% from "components/icon.j2" import ic %}
+{% from "components/icon.j2" import ic with context %}
 <header class="hero">
 <div class="wrap">
 <p class="eyebrow">{{ lead.category }}</p>
@@ -9,6 +9,6 @@
 {% if lead.phone_e164 %}<a class="btn wa" href="{{ wa }}">{{ ic("chat") }}WhatsApp</a><a class="btn ghost" href="tel:{{ lead.phone_e164 }}">{{ ic("phone") }}Call</a>{% endif %}
 <a class="btn ghost dir" href="{{ maps }}" target="_blank" rel="noopener noreferrer">{{ ic("nav") }}Get directions</a>
 </div>
-<svg class="il" viewBox="0 0 320 260" aria-hidden="true"><use href="../assets/i.svg#h-{{ lead.theme }}"/></svg>
+<svg class="il" width="320" height="260" viewBox="0 0 320 260" aria-hidden="true"><use href="../assets/i.svg?v={{ av }}#h-{{ lead.theme }}"/></svg>
 </div>
 </header>

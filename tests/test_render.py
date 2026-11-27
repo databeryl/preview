@@ -76,7 +76,7 @@ def test_icons_exist_in_sprite_and_search_preview(by_sr):
     ids = set(re.findall(r'id="([^"]+)"', sprite))
     for lead in by_sr.values():
         html = render_page(lead, "Databeryl", 2026)
-        used = set(re.findall(r'i\.svg#([\w-]+)', html))
+        used = set(re.findall(r'i\.svg(?:\?v=\w+)?#([\w-]+)', html))
         assert used and used <= ids, used - ids
         assert f"h-{lead.theme}" in used
     h1 = render_page(by_sr["1"], "Databeryl", 2026)

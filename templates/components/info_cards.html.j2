@@ -1,4 +1,4 @@
-{% from "components/icon.j2" import ic %}
+{% from "components/icon.j2" import ic with context %}
 <section class="cards" aria-label="Key details">
 <div class="card">{{ ic("tag") }}<h2>Category</h2><p>{{ lead.category }}</p></div>
 {% if lead.area %}<div class="card">{{ ic("pin") }}<h2>Area</h2><p>{{ lead.area }}</p></div>{% endif %}

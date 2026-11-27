@@ -1,6 +1,7 @@
 """Lead -> static HTML page under docs/<slug>/index.html."""
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 from urllib.parse import quote
@@ -18,6 +19,19 @@ INDEX_HTML = ('<!doctype html><html lang="en"><meta charset="utf-8">'
               '<p>Concept previews.</p></html>\n')
 
 _env: Environment | None = None
+_av: str | None = None
+
+
+def asset_version() -> str:
+    """Short hash of shared assets; appended as ?v= so phones never mix a new page with a cached old CSS."""
+    global _av
+    if _av is None:
+        h = hashlib.sha256()
+        for f in sorted((ROOT / "assets").iterdir()):
+            if f.is_file():
+                h.update(f.read_bytes())
+        _av = h.hexdigest()[:8]
+    return _av
 
 
 def env() -> Environment:
@@ -57,7 +71,7 @@ def render_page(lead: Lead, agency: str, year: int) -> str:
     r = lead.rating
     html = env().get_template("page.html.j2").render(
         lead=lead, agency=agency, year=year, wa=wa_page_link(lead), maps=maps_link(lead),
-        sample=sample_for(lead.theme, lead.area), mono=monogram(lead.name), domain=sample_domain(lead.name),
+        sample=sample_for(lead.theme, lead.area), mono=monogram(lead.name), domain=sample_domain(lead.name), av=asset_version(),
         rating=f"{r:.1f}" if r is not None else "",
         rclass=int(round((r or 0) * 2)) * 5)
     return minify(html)

@@ -1,4 +1,4 @@
-{% from "components/icon.j2" import ic %}
+{% from "components/icon.j2" import ic with context %}
 <div class="top"><div class="wrap top-in">
 <a class="brand" href="#"><span class="mono" aria-hidden="true">{{ mono }}</span><span class="bn">{{ lead.name }}</span></a>
 {% if lead.phone_e164 %}<a class="pill" href="tel:{{ lead.phone_e164 }}">{{ ic("phone") }}Call</a>{% endif %}
