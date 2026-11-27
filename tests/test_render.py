@@ -78,7 +78,21 @@ def test_icons_exist_in_sprite_and_search_preview(by_sr):
         html = render_page(lead, "Databeryl", 2026)
         used = set(re.findall(r'i\.svg(?:\?v=\w+)?#([\w-]+)', html))
         assert used and used <= ids, used - ids
-        assert f"h-{lead.theme}" in used
     h1 = render_page(by_sr["1"], "Databeryl", 2026)
     assert "How parents could find you on Google" in h1 and "https://www.anandtuitionclasses.in" in h1
     assert "Preview · sample web address" in h1
+
+
+def test_photos_exist_sized_and_labelled(by_sr):
+    import re
+    for lead in by_sr.values():
+        html = render_page(lead, "Databeryl", 2026)
+        imgs = re.findall(r"<img [^>]*>", html)
+        photos = [t for t in imgs if "ph-" in t]
+        assert len(photos) >= 5
+        for t in photos:
+            assert 'width="' in t and 'height="' in t, t
+            for f in re.findall(r"assets/(ph-[\w-]+\.jpg)", t):
+                assert (ROOT / "assets" / f).exists(), f
+        assert sum('loading="lazy"' in t for t in photos) == len(photos) - 1   # hero loads eagerly
+        assert html.count("Sample photo") >= 3

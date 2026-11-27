@@ -4,20 +4,21 @@
 <h2>{{ sample.title }}</h2>
 <ul class="grid">{% for i, x in sample["items"] %}<li>{{ ic(i) }}{{ x }}</li>{% endfor %}</ul>
 </section>
-<div class="two">
-<section class="box">
+<section class="box feat">
+<figure class="fig"><img src="../assets/ph-student-640.jpg" width="640" height="794" loading="lazy" decoding="async" alt="Sample photo of a smiling student with notes and a tablet"><span class="chip c1">{{ ic("book") }}Regular practice</span><span class="chip c2">{{ ic("spark") }}Doubt-solving</span><figcaption>Sample photo</figcaption></figure>
+<div>
 <p class="tag">Sample content</p>
 <h2>Why choose us</h2>
 <ul class="why">{% for x in sample.why %}<li>{{ x }}</li>{% endfor %}</ul>
+</div>
 </section>
 <section class="box">
 <p class="tag">Sample content</p>
 <h2>How admission works</h2>
 <ol class="steps">{% for t, d in sample.steps %}<li><b>{{ t }}</b>{{ d }}</li>{% endfor %}</ol>
 </section>
-</div>
 <section class="box">
-<p class="tag">Sample content · your photos go here</p>
+<p class="tag">Sample photos · yours go here</p>
 <h2>Gallery</h2>
-<ul class="gal">{% for i, x in sample.gallery %}<li>{{ ic(i) }}{{ x }}</li>{% endfor %}</ul>
+<ul class="gal">{% for f, w, h, cap in sample.gallery %}<li><img src="../assets/{{ f }}" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async" alt="Sample photo: {{ cap }}"><span>{{ cap }}</span></li>{% endfor %}</ul>
 </section>

@@ -14,8 +14,10 @@
 ## Hard constraints
 - ₹0 cost. No LLM calls at runtime. No JS frameworks. Generated pages make zero external requests
   (system fonts; Google Maps only as an outbound link, never an iframe).
-- Page HTML at most 8 KB; shared site.css at most 16 KB; each shared asset at most 64 KB; no per-page CSS/JS.
-- Visuals: hand-drawn SVG sprite assets/i.svg (icons + per-theme hero art), themed via CSS vars. No stock photos (licensing, external requests, would look like their real premises).
+- Page HTML at most 10 KB; shared site.css at most 16 KB; each shared asset at most 120 KB; no per-page CSS/JS.
+- Visuals: SVG icon sprite assets/i.svg + user-supplied photos. Originals live in images/ (gitignored); run
+  `powershell -ExecutionPolicy Bypass -File tools\optimize-images.ps1` to regenerate assets/ph-*.jpg. Every photo is labelled "Sample photo".
+- student.png has a real university name on the tee; the optimiser paints it out. Never publish the raw file.
 - Show as fact only CSV data. Everything else is generic and labelled "Sample content".
 - Every page: `<meta name="robots" content="noindex,nofollow">` plus the agency disclaimer footer.
 - Agency logo (`databeryl logo.jpg` -> docs/assets/agency-logo.jpg) appears only in the footer credit strip.

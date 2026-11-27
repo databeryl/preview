@@ -73,6 +73,15 @@ Facts come only from the CSV: name, area, address, category, timings, Google rat
 Everything else is generic and labelled **Sample content**. There are no fees, results, faculty, testimonials, or awards.
 The agency logo appears only in the page footer (shared asset `docs/assets/agency-logo.jpg`).
 
+## Photos
+Source photos go in `images/` (gitignored). After adding or changing one, run:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\optimize-images.ps1
+.venv\Scripts\python build.py build
+```
+This writes compressed `assets/ph-*.jpg` (about 15–80 KB each, in responsive sizes). Every photo on a page carries a "Sample photo" label.
+Use only images you have the rights to. Check AI images for real brand or institution names (the optimiser already paints one out of `student.png`).
+
 ## Tests
 ```powershell
 .venv\Scripts\python -m pytest -q

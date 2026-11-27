@@ -1,5 +1,6 @@
 {% from "components/icon.j2" import ic with context %}
 <header class="hero">
+<img class="hbg" src="../assets/ph-library-800.jpg" srcset="../assets/ph-library-800.jpg 800w,../assets/ph-library-1376.jpg 1376w" sizes="100vw" width="1376" height="768" alt="" fetchpriority="high">
 <div class="wrap">
 <p class="eyebrow">{{ lead.category }}</p>
 <h1>{{ lead.name }}</h1>
@@ -9,6 +10,6 @@
 {% if lead.phone_e164 %}<a class="btn wa" href="{{ wa }}">{{ ic("chat") }}WhatsApp</a><a class="btn ghost" href="tel:{{ lead.phone_e164 }}">{{ ic("phone") }}Call</a>{% endif %}
 <a class="btn ghost dir" href="{{ maps }}" target="_blank" rel="noopener noreferrer">{{ ic("nav") }}Get directions</a>
 </div>
-<svg class="il" width="320" height="260" viewBox="0 0 320 260" aria-hidden="true"><use href="../assets/i.svg?v={{ av }}#h-{{ lead.theme }}"/></svg>
 </div>
+<span class="phl">Sample photo</span>
 </header>

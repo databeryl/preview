@@ -9,9 +9,9 @@ from . import manifest as mf
 from .config import Config
 from .messages import read_rows, validate
 
-PAGE_MAX = 8 * 1024
+PAGE_MAX = 10 * 1024
 CSS_MAX = 16 * 1024
-ASSET_MAX = 64 * 1024
+ASSET_MAX = 120 * 1024
 WA_RE = re.compile(r"^https://wa\.me/91[6-9]\d{9}\?text=[A-Za-z0-9%._~-]+$")
 RES_ATTRS = {"img": ("src", "srcset"), "script": ("src",), "iframe": ("src",), "link": ("href",),
              "source": ("src", "srcset"), "video": ("src", "poster"), "audio": ("src",), "embed": ("src",),

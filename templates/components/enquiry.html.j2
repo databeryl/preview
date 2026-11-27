@@ -1,6 +1,6 @@
 {% from "components/icon.j2" import ic with context %}
 {% if lead.phone_e164 %}
-<section class="box">
+<section class="box enq">
 <h2>Send an enquiry</h2>
 <form action="https://wa.me/{{ lead.phone_e164[1:] }}" method="get" target="_blank">
 <label for="q">Your message (opens WhatsApp)</label>
