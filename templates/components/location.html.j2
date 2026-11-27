@@ -1,0 +1,5 @@
+<section class="box">
+<h2>Location</h2>
+{% if lead.address %}<address>{{ lead.address }}</address>{% endif %}
+<a class="btn" href="{{ maps }}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+</section>

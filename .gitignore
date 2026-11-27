@@ -1,0 +1,7 @@
+.env
+leads.csv
+List - Sheet1.csv
+out/
+.venv/
+__pycache__/
+.pytest_cache/

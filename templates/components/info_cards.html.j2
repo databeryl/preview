@@ -1,0 +1,10 @@
+<section class="cards" aria-label="Key details">
+<div class="card"><h2>Category</h2><p>{{ lead.category }}</p></div>
+{% if lead.area %}<div class="card"><h2>Area</h2><p>{{ lead.area }}</p></div>{% endif %}
+{% include "components/hours.html.j2" %}
+{% if lead.phone_e164 %}
+<div class="card"><h2>Phone</h2><p><a href="tel:{{ lead.phone_e164 }}">{{ lead.phone_display }}</a></p></div>
+{% elif lead.phone_raw %}
+<div class="card"><h2>Phone</h2><p>{{ lead.phone_raw }}</p></div>
+{% endif %}
+</section>

@@ -1,0 +1,3 @@
+{% if lead.rating is not none %}
+<p class="rating"><span class="s" aria-hidden="true">★</span><b>{{ "%.1f"|format(lead.rating) }}</b><span>on Google</span>{% if lead.reviews is not none %}<small>· {{ lead.reviews_display }} review{{ "s" if lead.reviews != 1 }}</small>{% endif %}</p>
+{% endif %}

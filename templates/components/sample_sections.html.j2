@@ -1,0 +1,10 @@
+<section class="box">
+<p class="tag">Sample content</p>
+<h2>{{ sample.title }}</h2>
+<ul class="chips">{% for x in sample["items"] %}<li>{{ x }}</li>{% endfor %}</ul>
+</section>
+<section class="box">
+<p class="tag">Sample content</p>
+<h2>Why choose us</h2>
+<ul class="why">{% for x in sample.why %}<li>{{ x }}</li>{% endfor %}</ul>
+</section>

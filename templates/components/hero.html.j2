@@ -1,0 +1,11 @@
+<header class="hero">
+<div class="wrap">
+<p class="eyebrow">{{ lead.category }}</p>
+<h1>{{ lead.name }}</h1>
+{% if lead.area %}<p class="loc">📍 {{ lead.area }}</p>{% endif %}
+{% include "components/rating_badge.html.j2" %}
+{% if lead.phone_e164 %}
+<div class="cta"><a class="btn" href="tel:{{ lead.phone_e164 }}">Call {{ lead.phone_display }}</a><a class="btn wa" href="{{ wa }}">WhatsApp</a></div>
+{% endif %}
+</div>
+</header>
