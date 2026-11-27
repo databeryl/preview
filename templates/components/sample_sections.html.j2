@@ -1,10 +1,22 @@
 <section class="box">
 <p class="tag">Sample content</p>
 <h2>{{ sample.title }}</h2>
-<ul class="chips">{% for x in sample["items"] %}<li>{{ x }}</li>{% endfor %}</ul>
+<ul class="grid">{% for ic, x in sample["items"] %}<li><i aria-hidden="true">{{ ic }}</i>{{ x }}</li>{% endfor %}</ul>
 </section>
+<div class="two">
 <section class="box">
 <p class="tag">Sample content</p>
 <h2>Why choose us</h2>
 <ul class="why">{% for x in sample.why %}<li>{{ x }}</li>{% endfor %}</ul>
+</section>
+<section class="box">
+<p class="tag">Sample content</p>
+<h2>How admission works</h2>
+<ol class="steps">{% for t, d in sample.steps %}<li><b>{{ t }}</b>{{ d }}</li>{% endfor %}</ol>
+</section>
+</div>
+<section class="box">
+<p class="tag">Sample content · your photos go here</p>
+<h2>Gallery</h2>
+<ul class="gal">{% for ic, x in sample.gallery %}<li><i aria-hidden="true">{{ ic }}</i>{{ x }}</li>{% endfor %}</ul>
 </section>

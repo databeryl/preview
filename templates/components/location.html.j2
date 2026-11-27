@@ -1,5 +1,6 @@
 <section class="box">
 <h2>Location</h2>
 {% if lead.address %}<address>{{ lead.address }}</address>{% endif %}
-<a class="btn" href="{{ maps }}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+<div class="row"><a class="btn pri" href="{{ maps }}" target="_blank" rel="noopener noreferrer">🧭 Open in Google Maps</a>
+{% if lead.rating is not none %}<a class="btn soft" href="{{ maps }}" target="_blank" rel="noopener noreferrer">⭐ Reviews on Google</a>{% endif %}</div>
 </section>

@@ -46,6 +46,10 @@ class _Scan(HTMLParser):
             self.ext.append(f"<{tag}> inline JS handler not allowed")
         if tag == "a" and a.get("href"):
             self.anchors.append(a["href"])
+        if tag == "form":
+            act = a.get("action", "")
+            if not act.startswith("https://wa.me/"):
+                self.ext.append(f"<form> action must be https://wa.me/: {act[:40]}")
 
     handle_startendtag = handle_starttag
 

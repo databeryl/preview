@@ -4,8 +4,10 @@
 <h1>{{ lead.name }}</h1>
 {% if lead.area %}<p class="loc">📍 {{ lead.area }}</p>{% endif %}
 {% include "components/rating_badge.html.j2" %}
-{% if lead.phone_e164 %}
-<div class="cta"><a class="btn" href="tel:{{ lead.phone_e164 }}">Call {{ lead.phone_display }}</a><a class="btn wa" href="{{ wa }}">WhatsApp</a></div>
-{% endif %}
+<div class="cta">
+{% if lead.phone_e164 %}<a class="btn wa" href="{{ wa }}">💬 WhatsApp</a><a class="btn ghost" href="tel:{{ lead.phone_e164 }}">📞 Call</a>{% endif %}
+<a class="btn ghost dir" href="{{ maps }}" target="_blank" rel="noopener noreferrer">🧭 Get directions</a>
+</div>
+<div class="art" aria-hidden="true">{{ mono }}</div>
 </div>
 </header>

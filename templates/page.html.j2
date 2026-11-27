@@ -1,12 +1,15 @@
 {% extends "components/base.html.j2" %}
 {% block body %}
+{% include "components/topbar.html.j2" %}
 {% include "components/hero.html.j2" %}
 <main class="wrap">
 {% include "components/info_cards.html.j2" %}
-<div class="sections">
-{% include "components/location.html.j2" %}
 {% include "components/sample_sections.html.j2" %}
+<div class="two">
+{% include "components/location.html.j2" %}
+{% include "components/enquiry.html.j2" %}
 </div>
+{% include "components/faq.html.j2" %}
 </main>
 {% include "components/footer_disclaimer.html.j2" %}
 {% include "components/contact_bar.html.j2" %}

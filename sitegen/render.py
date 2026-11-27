@@ -43,10 +43,18 @@ def minify(html: str) -> str:
     return re.sub(r"\s{2,}", " ", html).strip() + "\n"
 
 
+def monogram(name: str) -> str:
+    words = re.findall(r"[A-Za-z0-9]+", name.replace("'", "").replace("’", ""))
+    return "".join(w[0] for w in words[:2]).upper() or "•"
+
+
 def render_page(lead: Lead, agency: str, year: int) -> str:
+    r = lead.rating
     html = env().get_template("page.html.j2").render(
         lead=lead, agency=agency, year=year, wa=wa_page_link(lead), maps=maps_link(lead),
-        sample=sample_for(lead.theme, lead.area))
+        sample=sample_for(lead.theme, lead.area), mono=monogram(lead.name),
+        rating=f"{r:.1f}" if r is not None else "",
+        rclass=int(round((r or 0) * 2)) * 5)
     return minify(html)
 
 
