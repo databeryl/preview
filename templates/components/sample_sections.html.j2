@@ -1,7 +1,8 @@
+{% from "components/icon.j2" import ic %}
 <section class="box">
 <p class="tag">Sample content</p>
 <h2>{{ sample.title }}</h2>
-<ul class="grid">{% for ic, x in sample["items"] %}<li><i aria-hidden="true">{{ ic }}</i>{{ x }}</li>{% endfor %}</ul>
+<ul class="grid">{% for i, x in sample["items"] %}<li>{{ ic(i) }}{{ x }}</li>{% endfor %}</ul>
 </section>
 <div class="two">
 <section class="box">
@@ -18,5 +19,5 @@
 <section class="box">
 <p class="tag">Sample content · your photos go here</p>
 <h2>Gallery</h2>
-<ul class="gal">{% for ic, x in sample.gallery %}<li><i aria-hidden="true">{{ ic }}</i>{{ x }}</li>{% endfor %}</ul>
+<ul class="gal">{% for i, x in sample.gallery %}<li>{{ ic(i) }}{{ x }}</li>{% endfor %}</ul>
 </section>

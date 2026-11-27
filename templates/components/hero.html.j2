@@ -1,13 +1,14 @@
+{% from "components/icon.j2" import ic %}
 <header class="hero">
 <div class="wrap">
 <p class="eyebrow">{{ lead.category }}</p>
 <h1>{{ lead.name }}</h1>
-{% if lead.area %}<p class="loc">📍 {{ lead.area }}</p>{% endif %}
+{% if lead.area %}<p class="loc">{{ ic("pin") }}{{ lead.area }}</p>{% endif %}
 {% include "components/rating_badge.html.j2" %}
 <div class="cta">
-{% if lead.phone_e164 %}<a class="btn wa" href="{{ wa }}">💬 WhatsApp</a><a class="btn ghost" href="tel:{{ lead.phone_e164 }}">📞 Call</a>{% endif %}
-<a class="btn ghost dir" href="{{ maps }}" target="_blank" rel="noopener noreferrer">🧭 Get directions</a>
+{% if lead.phone_e164 %}<a class="btn wa" href="{{ wa }}">{{ ic("chat") }}WhatsApp</a><a class="btn ghost" href="tel:{{ lead.phone_e164 }}">{{ ic("phone") }}Call</a>{% endif %}
+<a class="btn ghost dir" href="{{ maps }}" target="_blank" rel="noopener noreferrer">{{ ic("nav") }}Get directions</a>
 </div>
-<div class="art" aria-hidden="true">{{ mono }}</div>
+<svg class="il" viewBox="0 0 320 260" aria-hidden="true"><use href="../assets/i.svg#h-{{ lead.theme }}"/></svg>
 </div>
 </header>

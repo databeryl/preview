@@ -9,12 +9,14 @@ from . import manifest as mf
 from .config import Config
 from .messages import read_rows, validate
 
-PAGE_MAX = 6 * 1024
-CSS_MAX = 12 * 1024
+PAGE_MAX = 8 * 1024
+CSS_MAX = 16 * 1024
+ASSET_MAX = 64 * 1024
 WA_RE = re.compile(r"^https://wa\.me/91[6-9]\d{9}\?text=[A-Za-z0-9%._~-]+$")
 RES_ATTRS = {"img": ("src", "srcset"), "script": ("src",), "iframe": ("src",), "link": ("href",),
              "source": ("src", "srcset"), "video": ("src", "poster"), "audio": ("src",), "embed": ("src",),
-             "object": ("data",), "track": ("src",), "input": ("src",), "image": ("href",)}
+             "object": ("data",), "track": ("src",), "input": ("src",), "image": ("href",),
+             "use": ("href", "xlink:href")}
 BANNED_TAGS = {"script", "iframe", "frame", "embed", "object", "base"}
 CSS_EXT = re.compile(r"@import[^;]*|url\(\s*['\"]?(?:https?:)?//[^)]*\)", re.I)
 
@@ -83,6 +85,15 @@ def verify_all(cfg: Config) -> tuple[list[str], dict]:
         errs += css_external(b.decode("utf-8"))
     if not (cfg.docs / ".nojekyll").exists():
         errs.append("missing docs/.nojekyll")
+    sprite_ids: set[str] = set()
+    for f in sorted((cfg.docs / "assets").glob("*")):
+        if f.stat().st_size > ASSET_MAX:
+            errs.append(f"assets/{f.name}: {f.stat().st_size}B > {ASSET_MAX}B")
+        if f.suffix == ".svg":
+            txt = f.read_text("utf-8")
+            if re.search(r"(?:href|src)\s*=\s*[\"'](?:https?:)?//", txt) or CSS_EXT.search(txt):
+                errs.append(f"assets/{f.name}: external reference")
+            sprite_ids |= {f"{f.name}#{i}" for i in re.findall(r'id="([^"]+)"', txt)}
 
     m = mf.load(cfg.manifest_path)
     live = {e["slug"] for e in m["leads"].values() if e.get("page") and e.get("slug")}
@@ -114,9 +125,12 @@ def verify_all(cfg: Config) -> tuple[list[str], dict]:
             else:
                 refs.append(h)
         for u in refs:
-            path = unquote(urlsplit(u).path)
+            sp = urlsplit(u)
+            path = unquote(sp.path)
             if path and not (page.parent / path).resolve().exists():
                 errs.append(f"{rel}: broken link {u}")
+            elif path.endswith(".svg") and sp.fragment and f"{path.rsplit('/', 1)[-1]}#{sp.fragment}" not in sprite_ids:
+                errs.append(f"{rel}: missing svg symbol {u}")
 
     for sr, e in m["leads"].items():
         exists = bool(e.get("slug")) and (cfg.docs / e["slug"] / "index.html").exists()

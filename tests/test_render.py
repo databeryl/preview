@@ -39,7 +39,7 @@ def test_required_markers_and_facts_only(by_sr):
     assert "https://wa.me/919511803405" in h1 and "../assets/agency-logo.jpg" in h1
     assert "<iframe" not in h1 and "Mon-Sat 10AM-7PM" in h1
     h4 = render_page(by_sr["4"], "Databeryl", 2026)
-    assert "wa.me" not in h4 and "on Google" not in h4  # invalid phone, no rating
+    assert "wa.me" not in h4 and "<small>on Google</small>" not in h4 and "Rating:" not in h4  # invalid phone, no rating
     h2 = render_page(by_sr["2"], "Databeryl", 2026)
     assert "1,500+ reviews" in h2 and "Open 24 hours" in h2 and 'data-theme="tech"' in h2
 
@@ -68,3 +68,17 @@ def test_feature_sections(by_sr):
 def test_form_action_must_be_wa():
     assert any("form" in e for e in external_requests('<form action="https://evil.test/x"></form>'))
     assert external_requests('<form action="https://wa.me/919511803405"></form>') == []
+
+
+def test_icons_exist_in_sprite_and_search_preview(by_sr):
+    import re
+    sprite = (ROOT / "assets" / "i.svg").read_text("utf-8")
+    ids = set(re.findall(r'id="([^"]+)"', sprite))
+    for lead in by_sr.values():
+        html = render_page(lead, "Databeryl", 2026)
+        used = set(re.findall(r'i\.svg#([\w-]+)', html))
+        assert used and used <= ids, used - ids
+        assert f"h-{lead.theme}" in used
+    h1 = render_page(by_sr["1"], "Databeryl", 2026)
+    assert "How parents could find you on Google" in h1 and "https://www.anandtuitionclasses.in" in h1
+    assert "Preview · sample web address" in h1

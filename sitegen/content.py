@@ -1,4 +1,5 @@
-"""Generic copy per theme. Always rendered under a "Sample content" label; never stated as fact."""
+"""Generic copy per theme. Always rendered under a "Sample content" label; never stated as fact.
+Icon names refer to <symbol id> entries in assets/i.svg."""
 
 STEPS = [("Enquire", "Call or WhatsApp to ask about batches."),
          ("Visit", "Meet the teacher and see the classroom."),
@@ -7,27 +8,27 @@ STEPS = [("Enquire", "Call or WhatsApp to ask about batches."),
 SAMPLES = {
     "academic": {
         "title": "Subjects & courses",
-        "items": [("📐", "Mathematics"), ("🔬", "Science"), ("📖", "English"), ("🏫", "School tuition"),
-                  ("📝", "Board exam prep"), ("✏️", "Homework support")],
+        "items": [("sigma", "Mathematics"), ("flask", "Science"), ("book", "English"), ("school", "School tuition"),
+                  ("file", "Board exam prep"), ("pen", "Homework support")],
         "why": ["Focused attention for every student", "Regular practice and doubt-solving",
                 "Parents kept informed of progress", "Convenient location in {area}"],
-        "gallery": [("🏫", "Classroom"), ("📚", "Study corner"), ("🎉", "Events")],
+        "gallery": [("school", "Classroom"), ("book", "Study corner"), ("spark", "Events")],
     },
     "tech": {
         "title": "Courses",
-        "items": [("💻", "Computer basics"), ("📊", "MS Office"), ("⌨️", "Typing practice"),
-                  ("🌐", "Internet & email"), ("🧩", "Programming basics"), ("🎓", "Certification prep")],
+        "items": [("laptop", "Computer basics"), ("chart", "MS Office"), ("keys", "Typing practice"),
+                  ("globe", "Internet & email"), ("code", "Programming basics"), ("award", "Certification prep")],
         "why": ["Hands-on practice on computers", "Step-by-step learning for beginners",
                 "Practical, job-oriented skills", "Convenient location in {area}"],
-        "gallery": [("💻", "Computer lab"), ("👩‍🏫", "Teaching"), ("🎉", "Events")],
+        "gallery": [("monitor", "Computer lab"), ("users", "Teaching"), ("spark", "Events")],
     },
     "language": {
         "title": "Programmes",
-        "items": [("🗣️", "Spoken English"), ("📚", "Grammar"), ("🔤", "Vocabulary"), ("🎤", "Public speaking"),
-                  ("💼", "Interview practice"), ("📝", "Exam preparation")],
+        "items": [("chat", "Spoken English"), ("book", "Grammar"), ("type", "Vocabulary"), ("mic", "Public speaking"),
+                  ("case", "Interview practice"), ("file", "Exam preparation")],
         "why": ["Speaking practice in every class", "Friendly, confidence-building approach",
                 "Batches for students and working adults", "Convenient location in {area}"],
-        "gallery": [("🗣️", "Speaking sessions"), ("📚", "Study material"), ("🎤", "Events")],
+        "gallery": [("chat", "Speaking sessions"), ("book", "Study material"), ("mic", "Events")],
     },
 }
 

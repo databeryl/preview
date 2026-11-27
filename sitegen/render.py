@@ -10,7 +10,7 @@ from jinja2 import Environment, FileSystemLoader
 from . import manifest as mf
 from .config import ROOT, Config
 from .content import sample_for
-from .parse import Lead
+from .parse import Lead, kebab
 
 MAPS_OK = re.compile(r"^https://(www\.)?google\.[a-z.]+/maps[/?]|^https://maps\.(google\.[a-z.]+|app\.goo\.gl)/")
 INDEX_HTML = ('<!doctype html><html lang="en"><meta charset="utf-8">'
@@ -48,11 +48,16 @@ def monogram(name: str) -> str:
     return "".join(w[0] for w in words[:2]).upper() or "•"
 
 
+def sample_domain(name: str) -> str:
+    """Illustrative web address for the Google-search preview (labelled 'sample' on the page)."""
+    return (kebab(name, 24).replace("-", "") or "yourclass") + ".in"
+
+
 def render_page(lead: Lead, agency: str, year: int) -> str:
     r = lead.rating
     html = env().get_template("page.html.j2").render(
         lead=lead, agency=agency, year=year, wa=wa_page_link(lead), maps=maps_link(lead),
-        sample=sample_for(lead.theme, lead.area), mono=monogram(lead.name),
+        sample=sample_for(lead.theme, lead.area), mono=monogram(lead.name), domain=sample_domain(lead.name),
         rating=f"{r:.1f}" if r is not None else "",
         rclass=int(round((r or 0) * 2)) * 5)
     return minify(html)
@@ -60,8 +65,9 @@ def render_page(lead: Lead, agency: str, year: int) -> str:
 
 def write_static(cfg: Config) -> None:
     (cfg.docs / "assets").mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(ROOT / "assets" / "site.css", cfg.docs / "assets" / "site.css")
-    shutil.copyfile(ROOT / "assets" / "agency-logo.jpg", cfg.docs / "assets" / "agency-logo.jpg")
+    for f in (ROOT / "assets").iterdir():
+        if f.is_file():
+            shutil.copyfile(f, cfg.docs / "assets" / f.name)
     (cfg.docs / ".nojekyll").write_text("")
     (cfg.docs / "index.html").write_text(INDEX_HTML, encoding="utf-8", newline="\n")
 

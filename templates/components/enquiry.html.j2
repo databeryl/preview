@@ -1,10 +1,11 @@
+{% from "components/icon.j2" import ic %}
 {% if lead.phone_e164 %}
 <section class="box">
 <h2>Send an enquiry</h2>
 <form action="https://wa.me/{{ lead.phone_e164[1:] }}" method="get" target="_blank">
 <label for="q">Your message (opens WhatsApp)</label>
 <textarea id="q" name="text" rows="3" required>Hi, I'd like to know more about admission at {{ lead.name }}.</textarea>
-<button class="btn wa" type="submit">💬 Send on WhatsApp</button>
+<button class="btn wa" type="submit">{{ ic("chat") }}Send on WhatsApp</button>
 </form>
 </section>
 {% endif %}

@@ -1,1 +1,2 @@
-{% if lead.hours %}<div class="card"><i aria-hidden="true">🕒</i><h2>Timings</h2><p>{{ lead.hours }}</p></div>{% endif %}
+{% from "components/icon.j2" import ic %}
+{% if lead.hours %}<div class="card">{{ ic("clock") }}<h2>Timings</h2><p>{{ lead.hours }}</p></div>{% endif %}

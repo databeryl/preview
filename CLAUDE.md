@@ -14,7 +14,8 @@
 ## Hard constraints
 - ₹0 cost. No LLM calls at runtime. No JS frameworks. Generated pages make zero external requests
   (system fonts; Google Maps only as an outbound link, never an iframe).
-- Page HTML at most 6 KB; shared docs/assets/site.css at most 12 KB; no per-page CSS/JS.
+- Page HTML at most 8 KB; shared site.css at most 16 KB; each shared asset at most 64 KB; no per-page CSS/JS.
+- Visuals: hand-drawn SVG sprite assets/i.svg (icons + per-theme hero art), themed via CSS vars. No stock photos (licensing, external requests, would look like their real premises).
 - Show as fact only CSV data. Everything else is generic and labelled "Sample content".
 - Every page: `<meta name="robots" content="noindex,nofollow">` plus the agency disclaimer footer.
 - Agency logo (`databeryl logo.jpg` -> docs/assets/agency-logo.jpg) appears only in the footer credit strip.

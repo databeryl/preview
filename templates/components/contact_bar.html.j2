@@ -1,3 +1,4 @@
+{% from "components/icon.j2" import ic %}
 {% if lead.phone_e164 %}
-<nav class="bar" aria-label="Contact"><a href="tel:{{ lead.phone_e164 }}">📞 Call</a><a class="wa" href="{{ wa }}">💬 WhatsApp</a></nav>
+<nav class="bar" aria-label="Contact"><a href="tel:{{ lead.phone_e164 }}">{{ ic("phone") }}Call</a><a class="wa" href="{{ wa }}">{{ ic("chat") }}WhatsApp</a></nav>
 {% endif %}

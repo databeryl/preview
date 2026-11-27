@@ -1,6 +1,6 @@
+{% from "components/icon.j2" import ic %}
 <section class="box">
 <h2>Location</h2>
 {% if lead.address %}<address>{{ lead.address }}</address>{% endif %}
-<div class="row"><a class="btn pri" href="{{ maps }}" target="_blank" rel="noopener noreferrer">🧭 Open in Google Maps</a>
-{% if lead.rating is not none %}<a class="btn soft" href="{{ maps }}" target="_blank" rel="noopener noreferrer">⭐ Reviews on Google</a>{% endif %}</div>
+<a class="btn pri" href="{{ maps }}" target="_blank" rel="noopener noreferrer">{{ ic("nav") }}Open in Google Maps</a>
 </section>
