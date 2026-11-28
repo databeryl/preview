@@ -16,7 +16,7 @@ from .parse import Lead
 FIELDS = ["priority_rank", "batch_day", "sr_no", "name", "area", "phone_e164", "preview_url", "message",
           "wa_link", "status", "sent_at", "notes"]
 FLAG_FIELDS = ["sr_no", "name", "reason"]
-MAX_LEN = 450
+MAX_LEN = 700
 BATCH = 20
 GREAT_RATING = 4.5
 BANNED = re.compile(r"\b(free|guarantee\w*|unlimited|lifetime)\b", re.I)
@@ -53,8 +53,6 @@ def validate(msg: str, name: str, link: str) -> list[str]:
         errs.append("business name missing")
     if not link or link not in msg:
         errs.append("link missing")
-    if "reply stop" not in low:
-        errs.append("opt-out line missing")
     if m := BANNED.search(msg):
         errs.append(f"banned word: {m.group(0)}")
     if m := PRICE.search(msg):

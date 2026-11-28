@@ -22,7 +22,7 @@ def test_rating_clause(by_sr):
     assert "5.0★ rating (30 reviews)" in render_message(by_sr["1"], "hinglish", "R", "D", LINK)
     long_name = replace(by_sr["1"], name="Reddy's Coaching Classes (Reddy's Institute of Excellence)")
     long_msg = render_message(long_name, "hinglish", "Rohan", "Databeryl", LINK + "x" * 30)
-    assert len(long_msg) <= 450 and "dekhte hue" not in long_msg and "★" in long_msg
+    assert len(long_msg) <= 700 and "★" in long_msg
     assert "1,500+ reviews" in render_message(by_sr["2"], "en", "R", "D", LINK)
     lo = render_message(replace(by_sr["1"], rating=4.4), "en", "R", "Databeryl", LINK)
     assert "★" not in lo and "no website yet" in lo
@@ -33,13 +33,12 @@ def test_rating_clause(by_sr):
 def test_validator_failures(by_sr):
     name = by_sr["1"].name
     good = render_message(by_sr["1"], "en", "R", "Databeryl", LINK)
-    assert any("too long" in e for e in validate(good + " x" * 200, name, LINK))
+    assert any("too long" in e for e in validate(good + " x" * 400, name, LINK))
     assert any("'?'" in e for e in validate(good + " Ok?", name, LINK))
     assert any("banned" in e for e in validate(good.replace("sample website", "free website"), name, LINK))
     assert any("banned" in e for e in validate(good + " Lifetime.", name, LINK))
     assert any("price" in e for e in validate(good + " Only ₹999.", name, LINK))
     assert any("price" in e for e in validate(good + " Rs 500.", name, LINK))
-    assert any("opt-out" in e for e in validate(good.replace("Reply STOP", "Bye"), name, LINK))
     assert any("name" in e for e in validate(good, "Other Classes", LINK))
     assert any("link" in e for e in validate(good, name, LINK + "zz"))
     assert any("sample" in e for e in validate(good.replace("Google listing", "page"), name, LINK))

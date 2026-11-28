@@ -33,7 +33,7 @@
 - Sr. No. is lead identity; build refuses a Sr. No. whose name changed (`--accept-renames` for typo fixes).
 - `.venv\Scripts\python build.py build [--only 1,2] | messages [--lang en] | verify | suppress <sr> | prune --days N [--dry-run]`
 - User edits status/sent_at/notes in out/messages.csv; `sync_from_csv` pulls them into out/manifest.json.
-- Hinglish template is near the 450-char limit for long names; keep any template edits short.
+- Hinglish template is the user's exact wording (no STOP line by user's choice); limit 700 chars. Don't reword it.
 
 ## Layout
 - build.py: CLI. sitegen/: parse, render, messages, verify, manifest. templates/components/*, templates/messages/*.
