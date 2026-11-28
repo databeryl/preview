@@ -1,4 +1,4 @@
-# Sales Agent — static preview sites + outreach messages
+# Sales Agent — static preview sites + outreach messages (multi-domain)
 
 ## Token rules (always)
 - Never print the full CSV. Peek with `Get-Content <file> -TotalCount 3` only.
@@ -9,40 +9,49 @@
 
 ## Environment
 - Windows, PowerShell 5.1. Python via `.venv\Scripts\python` (3.13). `python` is not on PATH; use `py` to bootstrap.
-- Deps: stdlib + Jinja2 (autoescape ON) + pytest. Nothing else.
+- Deps: stdlib (incl. tomllib) + Jinja2 (autoescape ON for pages, OFF for plain-text messages) + pytest. Nothing else.
+
+## Domain isolation (the core rule)
+- Each domain is a self-contained pack in `domains/<name>/`: domain.toml (copy, themes+palettes, photos, message
+  rules, detect keywords), theme.css, messages/{hinglish,en}.txt, assets/ (optimised photos), images/ (sources,
+  gitignored), leads/ (CSVs, gitignored), fixture.csv, prompts.md. `domains/_template/` is the scaffold, not a domain.
+- Every command takes ONE domain. State lives in out/<domain>/ (manifest.json, messages.csv, messages_flagged.csv,
+  rejects.csv). Pages: docs/<url_prefix>/<slug>/. Assets: docs/assets/core/ + docs/assets/<domain>/.
+- Coaching has url_prefix "" (pages at the site root) because those links were already SENT. Never move them.
+  Legacy files in docs/assets/*.css|svg|jpg (top level) are referenced by live coaching pages: never delete or edit.
+- Published assets are content-hashed and never overwritten (assets.py). A live page changes only when its own
+  domain is rebuilt. run.py commits only that domain's paths (publish_paths).
+- Never edit one domain's pack to fix another. Shared changes go in sitegen/, templates/components/, assets/ and must
+  keep tests/snapshots/<domain>.html identical unless the user approves (`UPDATE_SNAPSHOTS=1`).
+- Domain-specific wording/palettes/photos never go into shared files (a test enforces no palettes/photos in site.css).
 
 ## Hard constraints
 - ₹0 cost. No LLM calls at runtime. No JS frameworks. Generated pages make zero external requests
   (system fonts; Google Maps only as an outbound link, never an iframe).
-- Page HTML at most 10 KB; shared site.css at most 16 KB; each shared asset at most 160 KB; no per-page CSS/JS.
-- Visuals: SVG icon sprite assets/i.svg + user-supplied photos. Originals live in images/ (gitignored); run
-  `powershell -ExecutionPolicy Bypass -File tools\optimize-images.ps1` to regenerate assets/ph-*.jpg. Every photo is labelled "Sample photo".
-- student.png has a real university name on the tee; the optimiser paints it out. Never publish the raw file.
-- Show as fact only CSV data. Everything else is generic and labelled "Sample content".
+- Page HTML at most 10 KB; shared site.css at most 16 KB; each asset at most 160 KB; no per-page CSS/JS.
+- Show as fact only CSV data. Everything else is generic and labelled "Sample content" / "Sample photo".
 - Every page: `<meta name="robots" content="noindex,nofollow">` plus the agency disclaimer footer.
-- Agency logo (`databeryl logo.jpg` -> docs/assets/agency-logo.jpg) appears only in the footer credit strip.
-- Never automate message sending.
+- Agency logo appears only in the footer credit strip. Never automate message sending.
+- coaching/images/student.png has a real university name on the tee; `scrub` in coaching/domain.toml paints it out.
+- Message templates are the owner's exact wording (no STOP line by owner's choice; max_len 700). Don't reword.
+  Food wording = coaching wording with only class->restaurant words swapped.
 
 ## Data/secrets
-- leads.csv / `List - Sheet1.csv`, .env, out/ are gitignored. SALT lives in .env.
+- .env, out/, all *.csv except domains/*/fixture.csv, domains/*/images/*, domains/*/leads/* are gitignored.
 - WARNING: changing SALT changes every slug, so every preview URL already sent breaks.
 - Variant choice uses sha256, never Python `hash()`, which is randomized per process.
+- out/_backup-before-domain-packs/ holds the pre-migration state (2026-11-28).
 
 ## Commands
-- Full round: `.venv\Scripts\python run.py ["file.csv"] [--lang en] [--no-push] [--no-open]`.
-- Sr. No. is lead identity; build refuses a Sr. No. whose name changed (`--accept-renames` for typo fixes).
-- `.venv\Scripts\python build.py build [--only 1,2] | messages [--lang en] | verify | suppress <sr> | prune --days N [--dry-run]`
-- User edits status/sent_at/notes in out/messages.csv; `sync_from_csv` pulls them into out/manifest.json.
-- Hinglish template is the user's exact wording (no STOP line by user's choice); limit 700 chars. Don't reword it.
-
-## Domains (coaching + food)
-- Domain is detected per row from the category (coaching words win; then restaurant/veg/thali/dining/cafe/mess...;
-  then the name-column header "Hotel / Restaurant Name"). Lead.key = Sr. No. for coaching, `food-<Sr. No.>` for food.
-- Per-domain copy/photos/steps live in sitegen/content.py (DOMAINS + SAMPLES); messages in templates/messages/<domain>/.
-- Sending sheets: coaching -> out/messages.csv, food -> out/messages-food.csv (lead_id column = manifest key).
-- Food Hinglish template = user's coaching wording with only class->restaurant words swapped. Don't reword.
-- Suppress a restaurant with its id: `build.py suppress food-3`.
+- Full round: `.venv\Scripts\python run.py <domain> ["file.csv"] [--lang en] [--no-push] [--no-open] [--accept-renames]`
+  (default CSV = newest in domains/<domain>/leads/).
+- `build.py build|messages|verify|suppress|prune|images <domain> ...`, `build.py new-domain <name>`, `build.py domains`.
+- Sr. No. is lead identity within a domain; build refuses a Sr. No. whose name changed. Rows whose category looks like
+  another domain only produce a WARNING.
+- User edits status/sent_at/notes in out/<domain>/messages.csv; sync_from_csv pulls them into that domain's manifest.
 
 ## Layout
-- build.py: CLI. sitegen/: parse, render, messages, verify, manifest. templates/components/*, templates/messages/*.
-- tests/fixtures/leads5.csv: hand-written edge cases.
+- run.py (one-command round), build.py (CLI) -> sitegen/: cli, config, domain, parse, assets, render, messages, verify, manifest.
+- templates/components/* shared page components; assets/ shared core (site.css, i.svg, agency-logo.jpg).
+- tools/optimize-image.ps1 (called by `build.py images <domain>`).
+- tests/: parametrized over every domain; tests/snapshots/<domain>.html + core.txt guard against cross-domain changes.

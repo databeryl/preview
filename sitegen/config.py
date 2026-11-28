@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .parse import load_env
 
 ROOT = Path(__file__).resolve().parent.parent
+DOMAINS_DIR = ROOT / "domains"
 SENDER_PLACEHOLDER = "YourName"
 
 
@@ -15,26 +16,25 @@ class Config:
     agency: str
     sender: str
     base_url: str
-    leads_csv: Path
     docs: Path
     out: Path
+    domains_dir: Path = field(default=DOMAINS_DIR)
 
-    @property
-    def manifest_path(self) -> Path:
-        return self.out / "manifest.json"
-
-    @property
-    def messages_path(self) -> Path:          # coaching sheet (original name kept)
-        return self.out / "messages.csv"
+    # Every domain keeps its own state under out/<domain>/ so domains never touch each other.
+    def manifest(self, domain: str) -> Path:
+        return self.out / domain / "manifest.json"
 
     def sheet(self, domain: str) -> Path:
-        return self.messages_path if domain == "coaching" else self.out / f"messages-{domain}.csv"
+        return self.out / domain / "messages.csv"
 
     def flagged_sheet(self, domain: str) -> Path:
-        return self.out / ("messages_flagged.csv" if domain == "coaching" else f"messages_flagged-{domain}.csv")
+        return self.out / domain / "messages_flagged.csv"
 
-    def sheets(self) -> list[Path]:
-        return [p for p in sorted(self.out.glob("messages*.csv")) if "flagged" not in p.name]
+    def rejects(self, domain: str) -> Path:
+        return self.out / domain / "rejects.csv"
+
+    def page_url(self, prefix: str, slug: str) -> str:
+        return f"{self.base_url}/{prefix + '/' if prefix else ''}{slug}/"
 
 
 def from_env(root: Path = ROOT) -> Config:
@@ -44,7 +44,6 @@ def from_env(root: Path = ROOT) -> Config:
         agency=e.get("AGENCY_NAME", "Databeryl"),
         sender=e.get("SENDER", ""),
         base_url=e.get("BASE_URL", "").rstrip("/"),
-        leads_csv=root / e.get("LEADS_CSV", "leads.csv"),
         docs=root / "docs",
         out=root / "out",
     )

@@ -1,19 +1,4 @@
 :root{--p:#3730a3;--d:#1e1b4b;--a:#f59e0b;--bg:#f6f5f2;--c:#fff;--t:#14161c;--m:#545a66;--b:#e6e3dc;--hl:var(--p);--lk:#1a0dab;--top:rgba(255,255,255,.82);--r:20px;--sh:0 1px 2px rgba(20,22,28,.04),0 12px 32px rgba(20,22,28,.07);--serif:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;color-scheme:light dark}
-[data-theme=academic][data-v="1"]{--p:#0f766e;--d:#0b3b38;--a:#fb923c}
-[data-theme=academic][data-v="2"]{--p:#9f1239;--d:#3f0418;--a:#fbbf24}
-[data-theme=academic][data-v="3"]{--p:#15803d;--d:#052e16;--a:#86efac}
-[data-theme=tech]{--p:#1d4ed8;--d:#0a1a40;--a:#22d3ee}
-[data-theme=tech][data-v="1"]{--p:#6d28d9;--d:#22094d;--a:#34d399}
-[data-theme=tech][data-v="2"]{--p:#0e7490;--d:#062a36;--a:#a3e635}
-[data-theme=tech][data-v="3"]{--p:#047857;--d:#022c22;--a:#38bdf8}
-[data-theme=language]{--p:#c2410c;--d:#3b1206;--a:#fde047}
-[data-theme=language][data-v="1"]{--p:#be185d;--d:#45061f;--a:#fcd34d}
-[data-theme=language][data-v="2"]{--p:#0369a1;--d:#062a43;--a:#fdba74}
-[data-theme=language][data-v="3"]{--p:#7e22ce;--d:#2e0752;--a:#fda4af}
-[data-theme=food]{--p:#b45309;--d:#3a1704;--a:#fbbf24}
-[data-theme=food][data-v="1"]{--p:#15803d;--d:#062a12;--a:#fcd34d}
-[data-theme=food][data-v="2"]{--p:#9f1239;--d:#3f0418;--a:#fdba74}
-[data-theme=food][data-v="3"]{--p:#0f766e;--d:#062c29;--a:#fcd34d}
 @media(prefers-color-scheme:dark){:root{--bg:#0a0d16;--c:#121725;--t:#eef1f7;--m:#a3acbf;--b:#232b40;--hl:var(--a);--lk:#8ab4f8;--top:rgba(10,13,22,.8);--sh:0 10px 30px rgba(0,0,0,.35)}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -103,8 +88,7 @@ main.wrap{position:relative;z-index:2;margin-top:-48px;padding-bottom:28px}
 .chip .i{width:16px;height:16px;color:var(--p)}
 .c1{left:38%;top:42%}
 .c2{left:6%;top:72%}
-.enq{background:var(--c) url(ph-notebook-1000.jpg) right bottom/130% auto no-repeat}
-[data-domain=food] .enq{background-image:url(ph-food-texture-1000.jpg);background-size:115% auto}
+.enq{background:var(--c) right bottom/130% auto no-repeat}
 /* google search preview */
 .serp{border:1px solid var(--b);border-radius:18px;overflow:hidden;font-family:Arial,system-ui,sans-serif}
 .q{display:flex;align-items:center;gap:10px;margin:14px;padding:11px 18px;border:1px solid var(--b);border-radius:99px;box-shadow:0 1px 6px rgba(32,33,36,.14);color:var(--t)}

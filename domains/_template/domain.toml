@@ -1,0 +1,74 @@
+# __DOMAIN__  (scaffolded by `build.py new-domain __DOMAIN__`). Fill in every value marked TODO.
+# Everything __DOMAIN__-specific lives in this folder; other domains never read it.
+
+label = "TODO: e.g. Gyms"
+url_prefix = "__DOMAIN__"       # pages at /preview/__DOMAIN__/<slug>/
+detect = ["TODO-keyword"]       # words in the category that mean "this row belongs here" (warning only)
+
+[messages]
+default_lang = "hinglish"
+max_len = 700
+require_optout = false
+great_rating = 4.5
+
+[copy]
+find_title = "How customers could find you on Google"
+why_title = "Why choose us"
+steps_title = "How it works"
+faq_enquire = "How do I enquire?"
+enquiry_text = "Hi, I'd like to know more about {name}."
+steps = [
+  ["Call or WhatsApp", "Ask us anything."],
+  ["Visit", "Find us easily with Google Maps."],
+  ["Get started", "We'll take it from there."],
+]
+
+[images]
+hero = "ph-__DOMAIN__-hero"      # needs ph-__DOMAIN__-hero-800.jpg and -1376.jpg in assets/
+feature = { file = "ph-__DOMAIN__-feature-640.jpg", w = 640, h = 794, alt = "TODO: what the feature photo shows" }
+chips = [["spark", "TODO chip 1"], ["users", "TODO chip 2"]]
+gallery = [
+  ["ph-__DOMAIN__-g1-800.jpg", 800, 537, "TODO caption 1"],
+  ["ph-__DOMAIN__-g2-800.jpg", 800, 537, "TODO caption 2"],
+  ["ph-__DOMAIN__-g3-720.jpg", 720, 720, "TODO caption 3"],
+]
+
+# At least one theme; the one without `match` is the default. Icons: see <symbol id> list in assets/i.svg.
+[[themes]]
+name = "__DOMAIN__"
+palettes = [["#1d4ed8", "#0a1a40", "#22d3ee"], ["#15803d", "#062a12", "#fcd34d"],
+            ["#9f1239", "#3f0418", "#fdba74"], ["#0f766e", "#062c29", "#fcd34d"]]
+title = "TODO: Services"
+items = [["spark", "TODO 1"], ["star", "TODO 2"], ["users", "TODO 3"],
+         ["clock", "TODO 4"], ["award", "TODO 5"], ["chat", "TODO 6"]]
+why = ["TODO reason 1", "TODO reason 2", "TODO reason 3", "Convenient location in {area}"]
+
+[[photos]]
+src = "hero.png"
+name = "ph-__DOMAIN__-hero"
+widths = [800, 1376]
+
+[[photos]]
+src = "feature.png"
+name = "ph-__DOMAIN__-feature"
+widths = [640]
+
+[[photos]]
+src = "g1.png"
+name = "ph-__DOMAIN__-g1"
+widths = [800]
+
+[[photos]]
+src = "g2.png"
+name = "ph-__DOMAIN__-g2"
+widths = [800]
+
+[[photos]]
+src = "g3.png"
+name = "ph-__DOMAIN__-g3"
+widths = [720]
+
+[[photos]]
+src = "texture.png"
+name = "ph-__DOMAIN__-texture"
+widths = [1000]

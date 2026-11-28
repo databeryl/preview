@@ -5,6 +5,9 @@ out/
 .venv/
 __pycache__/
 .pytest_cache/
-images/
 *.csv
-!tests/fixtures/*.csv
+domains/*/images/*
+!domains/*/images/.gitkeep
+domains/*/leads/*
+!domains/*/leads/.gitkeep
+!domains/*/fixture.csv

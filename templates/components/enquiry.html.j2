@@ -4,7 +4,7 @@
 <h2>Send an enquiry</h2>
 <form action="https://wa.me/{{ lead.phone_e164[1:] }}" method="get" target="_blank">
 <label for="q">Your message (opens WhatsApp)</label>
-<textarea id="q" name="text" rows="3" required>{{ dm.enquiry_text }}</textarea>
+<textarea id="q" name="text" rows="3" required>{{ copy.enquiry_text }}</textarea>
 <button class="btn wa" type="submit">{{ ic("chat") }}Send on WhatsApp</button>
 </form>
 </section>

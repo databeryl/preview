@@ -1,4 +1,4 @@
-"""CSV -> Lead records. Stdlib only."""
+"""CSV -> Lead records. Stdlib only. Theme choice comes from the domain pack."""
 from __future__ import annotations
 
 import csv
@@ -7,6 +7,10 @@ import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .domain import Domain
 
 COL_SR = "Sr. No."
 NAME_COLS = ("Class Name", "Hotel / Restaurant Name")   # others: first header containing "name"
@@ -16,13 +20,6 @@ COL_ADDR = "Address"
 COL_PHONE = "Mobile Number"
 COL_MAPS = "Google Maps Location"
 
-FOOD_RE = re.compile(r"restaurant|veg|thali|dining|caf[eé]|hotel|mess|bhojan|food|kitchen|dhaba|"
-                     r"sweet|bakery|snack|tiffin|biryani|misal|dosa|canteen", re.I)
-COACH_RE = re.compile(r"class|coach|tuition|academy|institute|computer|english|ielts|school|tutorial", re.I)
-THEME_RULES = (
-    ("tech", re.compile(r"computer|ms-?cit|technical", re.I)),
-    ("language", re.compile(r"english|ielts|phonics|spoken", re.I)),
-)
 RATING_RE = re.compile(
     r"Rating:\s*(?P<r>\d+(?:\.\d+)?)\s*/\s*5\s*\(\s*(?P<n>[\d,.]+)\s*(?P<k>[kK])?(?P<plus>\+)?\s*reviews?\s*\)", re.I
 )
@@ -50,12 +47,6 @@ class Lead:
     domain: str = "coaching"
 
     @property
-    def key(self) -> str:
-        """Manifest identity. Coaching keeps the bare Sr. No. (backwards compatible); other domains are
-        namespaced so Sr. No. 1 of a restaurant list never collides with Sr. No. 1 of a coaching list."""
-        return self.sr_no if self.domain == "coaching" else f"{self.domain}-{self.sr_no}"
-
-    @property
     def reviews_display(self) -> str:
         if self.reviews is None:
             return ""
@@ -79,7 +70,7 @@ def load_env(path: str | Path = ".env") -> dict[str, str]:
                 k, v = line.split("=", 1)
                 env[k.strip()] = v.strip().strip('"').strip("'")
     env.update({k: v for k, v in os.environ.items() if k in env or k in
-                ("SALT", "AGENCY_NAME", "SENDER", "BASE_URL", "LEADS_CSV")})
+                ("SALT", "AGENCY_NAME", "SENDER", "BASE_URL")})
     return env
 
 
@@ -132,21 +123,12 @@ def kebab(name: str, max_len: int = 30) -> str:
     s = name.lower().replace("&", " and ").replace("'", "").replace("’", "")
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
     s = s[:max_len].rstrip("-")
-    return s or "class"
+    return s or "page"
 
 
 def make_slug(salt: str, sr_no: str, name: str) -> str:
     h = hashlib.sha256(f"{salt}{sr_no}{name}".encode("utf-8")).hexdigest()[:8]
     return f"{kebab(name)}-{h}"
-
-
-def pick_domain(category: str, header_food: bool = False) -> str:
-    """Per-row domain. Coaching words win (e.g. "Cooking Classes" stays coaching)."""
-    if COACH_RE.search(category):
-        return "coaching"
-    if FOOD_RE.search(category) or header_food:
-        return "food"
-    return "coaching"
 
 
 def name_column(fieldnames: list[str]) -> str:
@@ -159,20 +141,11 @@ def name_column(fieldnames: list[str]) -> str:
     raise SystemExit(f"No name column found in CSV header: {fieldnames}")
 
 
-def pick_theme(category: str, domain: str = "coaching") -> str:
-    if domain == "food":
-        return "food"
-    for theme, rx in THEME_RULES:
-        if rx.search(category):
-            return theme
-    return "academic"
-
-
 def pick_variant(name: str) -> int:
     return int(hashlib.sha256(name.encode("utf-8")).hexdigest(), 16) % 4
 
 
-def load_leads(csv_path: str | Path, salt: str) -> tuple[list[Lead], list[dict]]:
+def load_leads(csv_path: str | Path, salt: str, dom: "Domain") -> tuple[list[Lead], list[dict]]:
     if not salt:
         raise SystemExit("SALT missing: set it in .env")
     leads: list[Lead] = []
@@ -181,7 +154,6 @@ def load_leads(csv_path: str | Path, salt: str) -> tuple[list[Lead], list[dict]]
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         col_name = name_column(reader.fieldnames or [])
-        header_food = bool(re.search(r"hotel|restaurant|food|cafe", col_name, re.I))
         for row in reader:
             sr = (row.get(COL_SR) or "").strip()
             name = (row.get(col_name) or "").strip()
@@ -203,13 +175,12 @@ def load_leads(csv_path: str | Path, salt: str) -> tuple[list[Lead], list[dict]]
                 seen_phone[e164] = sr
             if d["rating"] is None:
                 flags.append("no_rating")
-            domain = pick_domain(d["category"], header_food)
             leads.append(Lead(
                 sr_no=sr, name=name, area=(row.get(COL_AREA) or "").strip(),
                 address=(row.get(COL_ADDR) or "").strip(), phone_raw=phone_raw,
                 phone_e164=e164, maps_url=(row.get(COL_MAPS) or "").strip(),
-                slug=make_slug(salt, sr, name), theme=pick_theme(d["category"], domain),
-                variant=pick_variant(name), flags=flags, domain=domain, **d,
+                slug=make_slug(salt, sr, name), theme=dom.theme_for(d["category"]),
+                variant=pick_variant(name), flags=flags, domain=dom.name, **d,
             ))
     return leads, rejects
 

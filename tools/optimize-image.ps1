@@ -1,10 +1,15 @@
-# Source photos (images/, gitignored) -> compressed JPEGs in assets/ (published via docs/assets).
-# Windows PowerShell 5.1, System.Drawing only. Run from the project root:
-#   powershell -ExecutionPolicy Bypass -File tools\optimize-images.ps1
-param([string]$Src = "images", [string]$Out = "assets", [int]$Quality = 72)
+# One source photo -> compressed JPEG(s). Called per photo by `build.py images <domain>` (reads [[photos]]
+# in domains/<domain>/domain.toml). Windows PowerShell 5.1, System.Drawing only.
+param(
+    [Parameter(Mandatory = $true)][string]$Src,
+    [Parameter(Mandatory = $true)][string]$OutDir,
+    [Parameter(Mandatory = $true)][string]$Name,
+    [string]$Widths = "800",
+    [string]$Scrub = "",          # "x0,y0,x1,y1": paint out printed text on a white tee (see Remove-ShirtPrint)
+    [int]$Quality = 72
+)
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Drawing
-
 $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" }
 
 function Save-Jpeg([System.Drawing.Bitmap]$bmp, [string]$path, [int]$q) {
@@ -27,9 +32,8 @@ function Resize-Width([System.Drawing.Bitmap]$img, [int]$w) {
     return $b
 }
 
-# Hide the printed real-university name on the white tee in student.png.
-# Per row inside the box: find the jacket lapels (teal/dark) left and right of centre and
-# repaint the span between them with the tee colour. Rows that are the orange top are skipped.
+# Per row inside the box: find the jacket lapels (teal) left/right of centre and repaint the span between
+# them with the tee colour. Rows that are the orange top are skipped. Built for coaching/images/student.png.
 function Remove-ShirtPrint([System.Drawing.Bitmap]$bmp, [int]$x0, [int]$y0, [int]$x1, [int]$y1) {
     $cx = [int](($x0 + $x1) / 2)
     $rs = 0; $gs = 0; $bs = 0; $n = 0
@@ -50,31 +54,16 @@ function Remove-ShirtPrint([System.Drawing.Bitmap]$bmp, [int]$x0, [int]$y0, [int
     return $rows
 }
 
-$jobs = @(
-    @{ f = "library.png";  name = "ph-library";  widths = @(800, 1376) },
-    @{ f = "group.png";    name = "ph-group";    widths = @(800) },
-    @{ f = "study3d.png";  name = "ph-study";    widths = @(720) },
-    @{ f = "student.png";  name = "ph-student";  widths = @(640); scrub = @(455, 442, 612, 622) },
-    @{ f = "notebook.png"; name = "ph-notebook"; widths = @(1000) },
-    @{ f = "food-hero.png";    name = "ph-food-hero";    widths = @(800, 1376) },
-    @{ f = "food-feature.png"; name = "ph-food-feature"; widths = @(640) },
-    @{ f = "food-family.png";  name = "ph-food-family";  widths = @(800) },
-    @{ f = "food-kitchen.png"; name = "ph-food-kitchen"; widths = @(800) },
-    @{ f = "food-spread.png";  name = "ph-food-spread";  widths = @(720) },
-    @{ f = "food-texture.png"; name = "ph-food-texture"; widths = @(1000) }
-)
-foreach ($j in $jobs) {
-    $srcPath = Join-Path (Resolve-Path $Src) $j.f
-    $orig = [System.Drawing.Bitmap]::FromFile($srcPath)
-    $img = New-Object System.Drawing.Bitmap $orig      # editable 32bpp copy
-    $orig.Dispose()
-    if ($j.scrub) { $s = $j.scrub; $n = Remove-ShirtPrint $img $s[0] $s[1] $s[2] $s[3]; "  $($j.f): repainted $n tee rows" }
-    foreach ($w in $j.widths) {
-        $r = Resize-Width $img $w
-        $dest = Join-Path (Resolve-Path $Out) ("{0}-{1}.jpg" -f $j.name, $w)
-        Save-Jpeg $r $dest $Quality
-        "{0,-26} {1}x{2}  {3} KB" -f (Split-Path $dest -Leaf), $r.Width, $r.Height, [int]((Get-Item $dest).Length / 1KB)
-        $r.Dispose()
-    }
-    $img.Dispose()
+$orig = [System.Drawing.Bitmap]::FromFile((Resolve-Path $Src))
+$img = New-Object System.Drawing.Bitmap $orig      # editable 32bpp copy
+$orig.Dispose()
+if ($Scrub) { $s = $Scrub.Split(",") | ForEach-Object { [int]$_ }; $n = Remove-ShirtPrint $img $s[0] $s[1] $s[2] $s[3]; "  $(Split-Path $Src -Leaf): repainted $n tee rows" }
+New-Item -ItemType Directory -Force $OutDir | Out-Null
+foreach ($w in ($Widths.Split(",") | ForEach-Object { [int]$_ })) {
+    $r = Resize-Width $img $w
+    $dest = Join-Path (Resolve-Path $OutDir) ("{0}-{1}.jpg" -f $Name, $w)
+    Save-Jpeg $r $dest $Quality
+    "{0,-28} {1}x{2}  {3} KB" -f (Split-Path $dest -Leaf), $r.Width, $r.Height, [int]((Get-Item $dest).Length / 1KB)
+    $r.Dispose()
 }
+$img.Dispose()

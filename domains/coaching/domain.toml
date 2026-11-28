@@ -1,0 +1,97 @@
+# Coaching / tuition / computer / English classes.
+# Everything coaching-specific lives in this folder; other domains never read it.
+
+label = "Coaching classes"
+# Pages stay at the site root (/preview/<slug>/) because links were already sent. New domains use a folder.
+url_prefix = ""
+# Only used to WARN when a row looks like it belongs to another domain.
+detect = ["class", "coaching", "tuition", "academy", "institute", "tutorial", "school", "ielts", "spoken english"]
+
+[messages]
+default_lang = "hinglish"
+max_len = 700
+require_optout = false        # owner's choice: no "Reply STOP" line
+great_rating = 4.5            # rating clause only at or above this
+
+[copy]
+find_title = "How parents could find you on Google"
+why_title = "Why choose us"
+steps_title = "How admission works"
+faq_enquire = "How do I enquire about admission?"
+enquiry_text = "Hi, I'd like to know more about admission at {name}."
+steps = [
+  ["Enquire", "Call or WhatsApp to ask about batches."],
+  ["Visit", "Meet the teacher and see the classroom."],
+  ["Join", "Choose a batch that suits your schedule."],
+]
+
+[images]
+hero = "ph-library"           # needs ph-library-800.jpg and ph-library-1376.jpg in assets/
+feature = { file = "ph-student-640.jpg", w = 640, h = 794, alt = "a smiling student with notes and a tablet" }
+chips = [["book", "Regular practice"], ["spark", "Doubt-solving"]]
+gallery = [
+  ["ph-group-800.jpg", 800, 537, "Learning together"],
+  ["ph-library-800.jpg", 800, 447, "Study space"],
+  ["ph-study-720.jpg", 720, 720, "Digital learning"],
+]
+
+# Themes: first whose `match` word appears in the category wins; the one without `match` is the default.
+# palettes: [primary, dark, accent]; a page gets palette sha256(name) % 4.
+[[themes]]
+name = "tech"
+match = ["computer", "ms-cit", "mscit", "technical"]
+palettes = [["#1d4ed8", "#0a1a40", "#22d3ee"], ["#6d28d9", "#22094d", "#34d399"],
+            ["#0e7490", "#062a36", "#a3e635"], ["#047857", "#022c22", "#38bdf8"]]
+title = "Courses"
+items = [["laptop", "Computer basics"], ["chart", "MS Office"], ["keys", "Typing practice"],
+         ["globe", "Internet & email"], ["code", "Programming basics"], ["award", "Certification prep"]]
+why = ["Hands-on practice on computers", "Step-by-step learning for beginners",
+       "Practical, job-oriented skills", "Convenient location in {area}"]
+
+[[themes]]
+name = "language"
+match = ["english", "ielts", "phonics", "spoken"]
+palettes = [["#c2410c", "#3b1206", "#fde047"], ["#be185d", "#45061f", "#fcd34d"],
+            ["#0369a1", "#062a43", "#fdba74"], ["#7e22ce", "#2e0752", "#fda4af"]]
+title = "Programmes"
+items = [["chat", "Spoken English"], ["book", "Grammar"], ["type", "Vocabulary"], ["mic", "Public speaking"],
+         ["case", "Interview practice"], ["file", "Exam preparation"]]
+why = ["Speaking practice in every class", "Friendly, confidence-building approach",
+       "Batches for students and working adults", "Convenient location in {area}"]
+
+[[themes]]
+name = "academic"
+palettes = [["#3730a3", "#1e1b4b", "#f59e0b"], ["#0f766e", "#0b3b38", "#fb923c"],
+            ["#9f1239", "#3f0418", "#fbbf24"], ["#15803d", "#052e16", "#86efac"]]
+title = "Subjects & courses"
+items = [["sigma", "Mathematics"], ["flask", "Science"], ["book", "English"], ["school", "School tuition"],
+         ["file", "Board exam prep"], ["pen", "Homework support"]]
+why = ["Focused attention for every student", "Regular practice and doubt-solving",
+       "Parents kept informed of progress", "Convenient location in {area}"]
+
+# Source photos in images/ -> `build.py images coaching` -> assets/<name>-<width>.jpg
+[[photos]]
+src = "library.png"
+name = "ph-library"
+widths = [800, 1376]
+
+[[photos]]
+src = "group.png"
+name = "ph-group"
+widths = [800]
+
+[[photos]]
+src = "study3d.png"
+name = "ph-study"
+widths = [720]
+
+[[photos]]
+src = "student.png"
+name = "ph-student"
+widths = [640]
+scrub = [455, 442, 612, 622]   # paints out a real university name printed on the tee
+
+[[photos]]
+src = "notebook.png"
+name = "ph-notebook"
+widths = [1000]

@@ -4,21 +4,22 @@
 <h2>{{ sample.title }}</h2>
 <ul class="grid">{% for i, x in sample["items"] %}<li>{{ ic(i) }}{{ x }}</li>{% endfor %}</ul>
 </section>
+{% set f = dm.images.feature %}
 <section class="box feat">
-{% set f = dm.feature %}<figure class="fig"><img src="../assets/{{ f[0] }}" width="{{ f[1] }}" height="{{ f[2] }}" loading="lazy" decoding="async" alt="Sample photo of {{ f[3] }}">{% for i, t in dm.chips %}<span class="chip c{{ loop.index }}">{{ ic(i) }}{{ t }}</span>{% endfor %}<figcaption>Sample photo</figcaption></figure>
+<figure class="fig"><img src="{{ A(f.file) }}" width="{{ f.w }}" height="{{ f.h }}" loading="lazy" decoding="async" alt="Sample photo of {{ f.alt }}">{% for i, t in dm.images.chips %}<span class="chip c{{ loop.index }}">{{ ic(i) }}{{ t }}</span>{% endfor %}<figcaption>Sample photo</figcaption></figure>
 <div>
 <p class="tag">Sample content</p>
-<h2>{{ dm.why_title }}</h2>
+<h2>{{ copy.why_title }}</h2>
 <ul class="why">{% for x in sample.why %}<li>{{ x }}</li>{% endfor %}</ul>
 </div>
 </section>
 <section class="box">
 <p class="tag">Sample content</p>
-<h2>{{ dm.steps_title }}</h2>
-<ol class="steps">{% for t, d in sample.steps %}<li><b>{{ t }}</b>{{ d }}</li>{% endfor %}</ol>
+<h2>{{ copy.steps_title }}</h2>
+<ol class="steps">{% for t, d in copy.steps %}<li><b>{{ t }}</b>{{ d }}</li>{% endfor %}</ol>
 </section>
 <section class="box">
 <p class="tag">Sample photos · yours go here</p>
 <h2>Gallery</h2>
-<ul class="gal">{% for f, w, h, cap in sample.gallery %}<li><img src="../assets/{{ f }}" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async" alt="Sample photo: {{ cap }}"><span>{{ cap }}</span></li>{% endfor %}</ul>
+<ul class="gal">{% for f, w, h, cap in dm.images.gallery %}<li><img src="{{ A(f) }}" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async" alt="Sample photo: {{ cap }}"><span>{{ cap }}</span></li>{% endfor %}</ul>
 </section>

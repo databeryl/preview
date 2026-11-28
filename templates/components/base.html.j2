@@ -8,7 +8,8 @@
 <title>{{ lead.name }} · {{ lead.area }}</title>
 <meta name="description" content="{{ lead.category }} in {{ lead.area }}. Unofficial concept preview.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../assets/site.css?v={{ av }}">
+<link rel="stylesheet" href="{{ A('site.css') }}">
+<link rel="stylesheet" href="{{ A('theme.css') }}">
 </head>
 <body>
 {% block body %}{% endblock %}

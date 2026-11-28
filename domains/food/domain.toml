@@ -1,0 +1,75 @@
+# Restaurants / pure-veg dining halls / thali places ("hotels" in Pune usage).
+# Everything food-specific lives in this folder; other domains never read it.
+
+label = "Restaurants"
+url_prefix = "food"            # pages at /preview/food/<slug>/
+detect = ["restaurant", "veg", "thali", "dining", "cafe", "café", "hotel", "mess", "bhojan", "food",
+          "kitchen", "dhaba", "sweet", "bakery", "snack", "tiffin", "biryani", "misal", "canteen"]
+
+[messages]
+default_lang = "hinglish"
+max_len = 700
+require_optout = false
+great_rating = 4.5
+
+[copy]
+find_title = "How customers could find you on Google"
+why_title = "Why dine with us"
+steps_title = "How to visit"
+faq_enquire = "How do I book a table or order?"
+enquiry_text = "Hi, I'd like to know about today's menu and table availability at {name}."
+steps = [
+  ["Call or WhatsApp", "Ask about today's menu, tables or takeaway."],
+  ["Visit", "Find us easily with Google Maps."],
+  ["Enjoy", "Fresh, hot food served with care."],
+]
+
+[images]
+hero = "ph-food-hero"
+feature = { file = "ph-food-feature-640.jpg", w = 640, h = 794, alt = "a vegetarian thali" }
+chips = [["leaf", "Fresh daily"], ["users", "Family friendly"]]
+gallery = [
+  ["ph-food-family-800.jpg", 800, 537, "Family dining"],
+  ["ph-food-kitchen-800.jpg", 800, 537, "Freshly made"],
+  ["ph-food-spread-720.jpg", 720, 720, "Local favourites"],
+]
+
+[[themes]]
+name = "food"
+palettes = [["#b45309", "#3a1704", "#fbbf24"], ["#15803d", "#062a12", "#fcd34d"],
+            ["#9f1239", "#3f0418", "#fdba74"], ["#0f766e", "#062c29", "#fcd34d"]]
+title = "Menu highlights"
+items = [["bowl", "Thali"], ["flame", "South Indian"], ["utensils", "North Indian"],
+         ["leaf", "Maharashtrian specials"], ["cup", "Chai & beverages"], ["spark", "Sweets & desserts"]]
+why = ["Freshly prepared food", "Clean, family-friendly seating",
+       "Quick service for families and groups", "Convenient location in {area}"]
+
+[[photos]]
+src = "food-hero.png"
+name = "ph-food-hero"
+widths = [800, 1376]
+
+[[photos]]
+src = "food-feature.png"
+name = "ph-food-feature"
+widths = [640]
+
+[[photos]]
+src = "food-family.png"
+name = "ph-food-family"
+widths = [800]
+
+[[photos]]
+src = "food-kitchen.png"
+name = "ph-food-kitchen"
+widths = [800]
+
+[[photos]]
+src = "food-spread.png"
+name = "ph-food-spread"
+widths = [720]
+
+[[photos]]
+src = "food-texture.png"
+name = "ph-food-texture"
+widths = [1000]

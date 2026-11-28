@@ -1,0 +1,6 @@
+[data-theme=food][data-v="0"]{--p:#b45309;--d:#3a1704;--a:#fbbf24}
+[data-theme=food][data-v="1"]{--p:#15803d;--d:#062a12;--a:#fcd34d}
+[data-theme=food][data-v="2"]{--p:#9f1239;--d:#3f0418;--a:#fdba74}
+[data-theme=food][data-v="3"]{--p:#0f766e;--d:#062c29;--a:#fcd34d}
+/* Food-only CSS. Photo names refer to files in this folder's assets/. */
+.enq{background-image:url(ph-food-texture-1000-b9235b38.jpg);background-size:115% auto}

@@ -1,4 +1,4 @@
-"""Static checks over docs/ and out/messages.csv."""
+"""Static checks for ONE domain: its pages, its assets, its sending sheet. Other domains are never read."""
 from __future__ import annotations
 
 import re
@@ -6,8 +6,11 @@ from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
 
 from . import manifest as mf
-from .config import Config
-from .messages import read_rows, validate
+from pathlib import Path
+
+from .config import ROOT, Config
+from .domain import Domain
+from .messages import read_rows, validate_for
 
 PAGE_MAX = 10 * 1024
 CSS_MAX = 16 * 1024
@@ -71,42 +74,47 @@ def css_external(css: str) -> list[str]:
     return [f"css: {m.group(0)}" for m in CSS_EXT.finditer(css)]
 
 
-def verify_all(cfg: Config) -> tuple[list[str], dict]:
+def _sprite_ids(path: Path, cache: dict) -> set[str]:
+    if path not in cache:
+        cache[path] = set(re.findall(r'id="([^"]+)"', path.read_text("utf-8"))) if path.exists() else set()
+    return cache[path]
+
+
+def verify_domain(cfg: Config, dom: Domain, other_prefixes: tuple[str, ...] = ()) -> tuple[list[str], dict]:
     errs: list[str] = []
     stats = {"pages": 0, "max_page_bytes": 0, "css_bytes": 0, "wa_links": 0}
-    css_p = cfg.docs / "assets" / "site.css"
-    if not css_p.exists():
-        errs.append("missing docs/assets/site.css")
-    else:
-        b = css_p.read_bytes()
-        stats["css_bytes"] = len(b)
-        if len(b) > CSS_MAX:
-            errs.append(f"site.css {len(b)}B > {CSS_MAX}B")
-        errs += css_external(b.decode("utf-8"))
+    core_css = (ROOT / "assets" / "site.css").read_text("utf-8")
+    theme_css = dom.theme_css()
+    stats["css_bytes"] = len(core_css.encode()) + len(theme_css.encode())
+    if len(core_css.encode()) > CSS_MAX:
+        errs.append(f"assets/site.css {len(core_css.encode())}B > {CSS_MAX}B")
+    errs += css_external(core_css) + css_external(theme_css)
     if not (cfg.docs / ".nojekyll").exists():
         errs.append("missing docs/.nojekyll")
-    sprite_ids: set[str] = set()
-    for f in sorted((cfg.docs / "assets").glob("*")):
-        if f.stat().st_size > ASSET_MAX:
-            errs.append(f"assets/{f.name}: {f.stat().st_size}B > {ASSET_MAX}B")
-        if f.suffix == ".svg":
-            txt = f.read_text("utf-8")
-            if re.search(r"(?:href|src)\s*=\s*[\"'](?:https?:)?//", txt) or CSS_EXT.search(txt):
-                errs.append(f"assets/{f.name}: external reference")
-            sprite_ids |= {f"{f.name}#{i}" for i in re.findall(r'id="([^"]+)"', txt)}
+    for d in (cfg.docs / "assets" / "core", cfg.docs / "assets" / dom.name):
+        for f in sorted(d.glob("*")) if d.exists() else []:
+            if f.stat().st_size > ASSET_MAX:
+                errs.append(f"{f.relative_to(cfg.docs)}: {f.stat().st_size}B > {ASSET_MAX}B")
+            if f.suffix == ".svg":
+                txt = f.read_text("utf-8")
+                if re.search(r"(?:href|src)\s*=\s*[\"'](?:https?:)?//", txt) or CSS_EXT.search(txt):
+                    errs.append(f"{f.relative_to(cfg.docs)}: external reference")
 
-    m = mf.load(cfg.manifest_path)
+    m = mf.load(cfg.manifest(dom.name))
     live = {e["slug"] for e in m["leads"].values() if e.get("page") and e.get("slug")}
-    for page in sorted(cfg.docs.glob("*/index.html")):
+    pdir = dom.pages_dir(cfg.docs)
+    skip = {"assets", *other_prefixes}
+    sprites: dict = {}
+    for page in sorted(pdir.glob("*/index.html")):
         rel = page.parent.name
-        if rel == "assets":
+        if rel in skip:
             continue
         b = page.read_bytes()
         html = b.decode("utf-8")
         stats["pages"] += 1
         stats["max_page_bytes"] = max(stats["max_page_bytes"], len(b))
         if rel not in live:
-            errs.append(f"{rel}: orphan page (not live in manifest)")
+            errs.append(f"{rel}: orphan page (not live in {dom.name} manifest)")
         if len(b) > PAGE_MAX:
             errs.append(f"{rel}: {len(b)}B > {PAGE_MAX}B")
         s = scan(html)
@@ -127,24 +135,27 @@ def verify_all(cfg: Config) -> tuple[list[str], dict]:
         for u in refs:
             sp = urlsplit(u)
             path = unquote(sp.path)
-            if path and not (page.parent / path).resolve().exists():
+            if not path:
+                continue
+            target = (page.parent / path).resolve()
+            if not target.exists():
                 errs.append(f"{rel}: broken link {u}")
-            elif path.endswith(".svg") and sp.fragment and f"{path.rsplit('/', 1)[-1]}#{sp.fragment}" not in sprite_ids:
+            elif target.suffix == ".svg" and sp.fragment and sp.fragment not in _sprite_ids(target, sprites):
                 errs.append(f"{rel}: missing svg symbol {u}")
 
     for sr, e in m["leads"].items():
-        exists = bool(e.get("slug")) and (cfg.docs / e["slug"] / "index.html").exists()
+        exists = bool(e.get("slug")) and (pdir / e["slug"] / "index.html").exists()
         if e.get("page") and not exists:
             errs.append(f"sr {sr}: manifest says page exists but it is missing")
         if e.get("status") in mf.INACTIVE and exists:
             errs.append(f"sr {sr}: status {e['status']} but page still published")
 
-    for r in (r for sheet in cfg.sheets() for r in read_rows(sheet)):
+    for r in read_rows(cfg.sheet(dom.name)):
         link = r.get("wa_link") or ""
         if not link:
             continue
         stats["wa_links"] += 1
-        sr = r.get("lead_id") or r.get("sr_no")
+        sr = r.get("sr_no")
         if not WA_RE.match(link):
             errs.append(f"sr {sr}: bad wa.me format")
         else:
@@ -152,10 +163,10 @@ def verify_all(cfg: Config) -> tuple[list[str], dict]:
                 errs.append(f"sr {sr}: wa.me number != phone_e164")
             if unquote(link.split("?text=", 1)[1]) != r.get("message"):
                 errs.append(f"sr {sr}: wa.me text != message")
-        errs += [f"sr {sr}: {x}" for x in validate(r.get("message", ""), r.get("name", ""),
-                                                   r.get("preview_url", ""))]
+        errs += [f"sr {sr}: {x}" for x in validate_for(dom, r.get("message", ""), r.get("name", ""),
+                                                        r.get("preview_url", ""))]
         url = r.get("preview_url", "")
         slug = url.rstrip("/").rsplit("/", 1)[-1]
-        if not url.startswith(cfg.base_url + "/") or not (cfg.docs / slug / "index.html").exists():
+        if url != cfg.page_url(dom.prefix, slug) or not (pdir / slug / "index.html").exists():
             errs.append(f"sr {sr}: preview_url does not map to a built page")
     return errs, stats

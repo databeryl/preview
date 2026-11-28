@@ -1,11 +1,11 @@
 {% from "components/icon.j2" import ic with context %}
 <section class="box">
 <p class="tag">Preview · sample web address</p>
-<h2>{{ dm.find_title }}</h2>
+<h2>{{ copy.find_title }}</h2>
 <div class="serp">
 <div class="q">{{ ic("search") }}<span>{{ lead.category|lower }}{% if lead.area %} in {{ lead.area }}{% endif %}</span></div>
 <div class="res">
-<div class="site"><span class="mono">{{ mono }}</span><span><b>{{ lead.name }}</b><small>https://www.{{ domain }}</small></span></div>
+<div class="site"><span class="mono">{{ mono }}</span><span><b>{{ lead.name }}</b><small>https://www.{{ webdomain }}</small></span></div>
 <p class="tt">{{ lead.name }}{% if lead.area %} | {{ lead.area }}{% endif %}</p>
 {% if lead.rating is not none %}<p class="rr"><span class="stars r{{ rclass }}"></span>Rating: {{ rating }}{% if lead.reviews is not none %} · {{ lead.reviews_display }} reviews{% endif %}</p>{% endif %}
 <p class="sn">{{ lead.category }}.{% if lead.hours %} Timings: {{ lead.hours }}.{% endif %}{% if lead.phone_e164 %} Call {{ lead.phone_display }}.{% endif %}</p>
