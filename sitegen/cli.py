@@ -13,11 +13,22 @@ from .render import build_pages
 from .verify import verify_all
 
 
-def cmd_build(cfg: Config, only: list[str] | None = None, now=None) -> int:
+def cmd_build(cfg: Config, only: list[str] | None = None, now=None, accept_renames: bool = False) -> int:
     now = now or mf.now_utc()
     leads, rejects = load_leads(cfg.leads_csv, cfg.salt)
-    write_rejects(rejects, cfg.out / "rejects.csv")
     m = mf.load(cfg.manifest_path)
+    # A Sr. No. is the lead's identity: reusing one for a different class would hand it the old
+    # lead's history (sent / STOP). Refuse unless explicitly told it's only a spelling fix.
+    clash = [(l.sr_no, m["leads"][l.sr_no].get("name", ""), l.name) for l in leads
+             if l.sr_no in m["leads"] and m["leads"][l.sr_no].get("name") not in (None, "", l.name)]
+    if clash and not accept_renames:
+        print(f"build: REFUSED - {len(clash)} Sr. No. value(s) now belong to a different class name:")
+        for sr, old_name, new_name in clash[:10]:
+            print(f"  Sr {sr}: was '{old_name}', now '{new_name}'")
+        print("Give new rows new Sr. No. values (never reuse old numbers). "
+              "If you only fixed a spelling, re-run with --accept-renames.")
+        return 2
+    write_rejects(rejects, cfg.out / "rejects.csv")
     built, skipped = build_pages(cfg, leads, m, only, now)
     mf.save(m, cfg.manifest_path)
     flagged = [f"{l.sr_no}:{','.join(l.flags)}" for l in leads if l.flags and l.sr_no in built]
@@ -111,6 +122,7 @@ def main(argv: list[str] | None = None, cfg: Config | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build", help="render docs/<slug>/index.html")
     b.add_argument("--only", type=lambda s: [x.strip() for x in s.split(",") if x.strip()])
+    b.add_argument("--accept-renames", action="store_true")
     mm = sub.add_parser("messages", help="write out/messages.csv")
     mm.add_argument("--lang", choices=["hinglish", "en"], default="hinglish")
     sub.add_parser("verify", help="links, external requests, size budget, wa.me format")
@@ -122,7 +134,7 @@ def main(argv: list[str] | None = None, cfg: Config | None = None) -> int:
     a = p.parse_args(argv)
     cfg = cfg or from_env()
     if a.cmd == "build":
-        return cmd_build(cfg, a.only)
+        return cmd_build(cfg, a.only, accept_renames=a.accept_renames)
     if a.cmd == "messages":
         return cmd_messages(cfg, a.lang)
     if a.cmd == "verify":

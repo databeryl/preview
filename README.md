@@ -12,7 +12,17 @@ copy .env.example .env     # then set SALT (random, never change it), SENDER, BA
 ```
 `SALT` changes every slug. Changing it breaks every preview link already sent.
 
-## Daily workflow
+## One command (recommended)
+```powershell
+.venv\Scripts\python run.py "New Leads.csv"    # or just: .venv\Scripts\python run.py
+```
+Runs self-tests, builds pages, writes messages, verifies, pushes `docs/` to GitHub, prints a summary and opens
+`out\messages.csv`. It stops without pushing if anything is wrong: missing CSV, `SENDER` not set, a reused Sr. No., or a verify error.
+Flags: `--lang en`, `--no-push`, `--no-open`, `--accept-renames` (only when you fixed a spelling of a class name).
+
+**Never reuse a Sr. No.** Give every new class a new number, e.g. keep one master list and append rows.
+
+## Daily workflow (individual steps)
 ```powershell
 .venv\Scripts\python build.py build              # or: build --only 1,2,3
 .venv\Scripts\python build.py messages           # Hinglish (default); --lang en for English

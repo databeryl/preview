@@ -65,3 +65,14 @@ def test_prune(cfg):
     cmd_build(cfg)                                                   # pruned not rebuilt
     assert not (cfg.docs / m["2"]["slug"]).exists()
     assert cmd_verify(cfg) == 0
+
+
+def test_build_refuses_reused_sr_no(cfg, tmp_path, capsys):
+    cmd_build(cfg)
+    src = cfg.leads_csv.read_text("utf-8").replace("Anand Tuition Classes", "Totally New Academy")
+    newcsv = tmp_path / "new.csv"
+    newcsv.write_text(src, "utf-8")
+    cfg.leads_csv = newcsv
+    assert cmd_build(cfg) == 2
+    assert "Sr 1: was 'Anand Tuition Classes'" in capsys.readouterr().out
+    assert cmd_build(cfg, accept_renames=True) == 0

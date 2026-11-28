@@ -6,3 +6,5 @@ out/
 __pycache__/
 .pytest_cache/
 images/
+*.csv
+!tests/fixtures/*.csv

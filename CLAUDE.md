@@ -29,6 +29,8 @@
 - Variant choice uses sha256, never Python `hash()`, which is randomized per process.
 
 ## Commands
+- Full round: `.venv\Scripts\python run.py ["file.csv"] [--lang en] [--no-push] [--no-open]`.
+- Sr. No. is lead identity; build refuses a Sr. No. whose name changed (`--accept-renames` for typo fixes).
 - `.venv\Scripts\python build.py build [--only 1,2] | messages [--lang en] | verify | suppress <sr> | prune --days N [--dry-run]`
 - User edits status/sent_at/notes in out/messages.csv; `sync_from_csv` pulls them into out/manifest.json.
 - Hinglish template is near the 450-char limit for long names; keep any template edits short.
