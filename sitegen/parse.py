@@ -9,19 +9,22 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 COL_SR = "Sr. No."
-COL_NAME = "Class Name"
+NAME_COLS = ("Class Name", "Hotel / Restaurant Name")   # others: first header containing "name"
 COL_AREA = "Area / Locality"
 COL_DETAILS = "Details (Category, Rating & Timings)"
 COL_ADDR = "Address"
 COL_PHONE = "Mobile Number"
 COL_MAPS = "Google Maps Location"
 
+FOOD_RE = re.compile(r"restaurant|veg|thali|dining|caf[eé]|hotel|mess|bhojan|food|kitchen|dhaba|"
+                     r"sweet|bakery|snack|tiffin|biryani|misal|dosa|canteen", re.I)
+COACH_RE = re.compile(r"class|coach|tuition|academy|institute|computer|english|ielts|school|tutorial", re.I)
 THEME_RULES = (
     ("tech", re.compile(r"computer|ms-?cit|technical", re.I)),
     ("language", re.compile(r"english|ielts|phonics|spoken", re.I)),
 )
 RATING_RE = re.compile(
-    r"Rating:\s*(?P<r>\d+(?:\.\d+)?)\s*/\s*5\s*\(\s*(?P<n>[\d,]+)(?P<plus>\+)?\s*reviews?\s*\)", re.I
+    r"Rating:\s*(?P<r>\d+(?:\.\d+)?)\s*/\s*5\s*\(\s*(?P<n>[\d,.]+)\s*(?P<k>[kK])?(?P<plus>\+)?\s*reviews?\s*\)", re.I
 )
 
 
@@ -44,6 +47,13 @@ class Lead:
     theme: str
     variant: int
     flags: list[str] = field(default_factory=list)
+    domain: str = "coaching"
+
+    @property
+    def key(self) -> str:
+        """Manifest identity. Coaching keeps the bare Sr. No. (backwards compatible); other domains are
+        namespaced so Sr. No. 1 of a restaurant list never collides with Sr. No. 1 of a coaching list."""
+        return self.sr_no if self.domain == "coaching" else f"{self.domain}-{self.sr_no}"
 
     @property
     def reviews_display(self) -> str:
@@ -96,10 +106,17 @@ def parse_details(details: str) -> dict:
             m = RATING_RE.search(p)
             if m:
                 out["rating"] = float(m["r"])
-                out["reviews"] = int(m["n"].replace(",", ""))
-                out["reviews_plus"] = bool(m["plus"])
+                n = m["n"].replace(",", "")
+                if m["k"]:                      # "1.1K reviews" -> 1,100+ (Google rounds these)
+                    out["reviews"] = int(round(float(n) * 1000))
+                    out["reviews_plus"] = True
+                else:
+                    out["reviews"] = int(float(n))
+                    out["reviews_plus"] = bool(m["plus"])
         elif low.startswith("timings"):
             out["hours"] = p.split(":", 1)[1].strip() if ":" in p else ""
+        elif low.startswith("open") and not out["hours"]:
+            out["hours"] = p
         elif low.startswith("no website"):
             out["website_note"] = p
         elif not out["category"]:
@@ -123,7 +140,28 @@ def make_slug(salt: str, sr_no: str, name: str) -> str:
     return f"{kebab(name)}-{h}"
 
 
-def pick_theme(category: str) -> str:
+def pick_domain(category: str, header_food: bool = False) -> str:
+    """Per-row domain. Coaching words win (e.g. "Cooking Classes" stays coaching)."""
+    if COACH_RE.search(category):
+        return "coaching"
+    if FOOD_RE.search(category) or header_food:
+        return "food"
+    return "coaching"
+
+
+def name_column(fieldnames: list[str]) -> str:
+    for c in NAME_COLS:
+        if c in fieldnames:
+            return c
+    for c in fieldnames:
+        if "name" in c.lower() and not c.lower().startswith("combined"):
+            return c
+    raise SystemExit(f"No name column found in CSV header: {fieldnames}")
+
+
+def pick_theme(category: str, domain: str = "coaching") -> str:
+    if domain == "food":
+        return "food"
     for theme, rx in THEME_RULES:
         if rx.search(category):
             return theme
@@ -141,9 +179,12 @@ def load_leads(csv_path: str | Path, salt: str) -> tuple[list[Lead], list[dict]]
     rejects: list[dict] = []
     seen_phone: dict[str, str] = {}
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
+        reader = csv.DictReader(f)
+        col_name = name_column(reader.fieldnames or [])
+        header_food = bool(re.search(r"hotel|restaurant|food|cafe", col_name, re.I))
+        for row in reader:
             sr = (row.get(COL_SR) or "").strip()
-            name = (row.get(COL_NAME) or "").strip()
+            name = (row.get(col_name) or "").strip()
             try:
                 if not sr or not name:
                     raise ValueError("missing sr_no or name")
@@ -162,12 +203,13 @@ def load_leads(csv_path: str | Path, salt: str) -> tuple[list[Lead], list[dict]]
                 seen_phone[e164] = sr
             if d["rating"] is None:
                 flags.append("no_rating")
+            domain = pick_domain(d["category"], header_food)
             leads.append(Lead(
                 sr_no=sr, name=name, area=(row.get(COL_AREA) or "").strip(),
                 address=(row.get(COL_ADDR) or "").strip(), phone_raw=phone_raw,
                 phone_e164=e164, maps_url=(row.get(COL_MAPS) or "").strip(),
-                slug=make_slug(salt, sr, name), theme=pick_theme(d["category"]),
-                variant=pick_variant(name), flags=flags, **d,
+                slug=make_slug(salt, sr, name), theme=pick_theme(d["category"], domain),
+                variant=pick_variant(name), flags=flags, domain=domain, **d,
             ))
     return leads, rejects
 

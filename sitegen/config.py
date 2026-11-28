@@ -24,8 +24,17 @@ class Config:
         return self.out / "manifest.json"
 
     @property
-    def messages_path(self) -> Path:
+    def messages_path(self) -> Path:          # coaching sheet (original name kept)
         return self.out / "messages.csv"
+
+    def sheet(self, domain: str) -> Path:
+        return self.messages_path if domain == "coaching" else self.out / f"messages-{domain}.csv"
+
+    def flagged_sheet(self, domain: str) -> Path:
+        return self.out / ("messages_flagged.csv" if domain == "coaching" else f"messages_flagged-{domain}.csv")
+
+    def sheets(self) -> list[Path]:
+        return [p for p in sorted(self.out.glob("messages*.csv")) if "flagged" not in p.name]
 
 
 def from_env(root: Path = ROOT) -> Config:

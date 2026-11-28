@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT))
 from sitegen import cli  # noqa: E402
 from sitegen.config import SENDER_PLACEHOLDER, from_env  # noqa: E402
 from sitegen.messages import read_rows  # noqa: E402
+from sitegen.parse import load_leads  # noqa: E402
 
 
 def say(msg: str) -> None:
@@ -119,22 +120,26 @@ def main(argv: list[str] | None = None) -> int:
                 return stop(f"git push failed: {pr.stderr.strip()}\nRun 'git push' yourself, then re-check the links.")
             say("Pushed. Pages go live in ~1-2 minutes.")
 
-    rows = read_rows(cfg.messages_path)
-    ready = [r for r in rows if r.get("wa_link")]
-    pending = [r for r in ready if (r.get("status") or "pending") == "pending"]
-    today = [r for r in pending if r.get("batch_day") == "1"]
-    flagged = read_rows(cfg.out / "messages_flagged.csv")
-    rejects = read_rows(cfg.out / "rejects.csv")
+    domains = sorted({l.domain for l in load_leads(cfg.leads_csv, cfg.salt)[0]})
     say("\n================ RESULT ================")
-    say(f"Messages ready      : {len(ready)}  (not yet sent: {len(pending)}, batch day 1: {len(today)})")
-    say(f"Flagged (no message): {len(flagged)}  -> out\\messages_flagged.csv")
-    say(f"Rejected rows       : {len(rejects)}  -> out\\rejects.csv")
-    say(f"Sending sheet       : {cfg.messages_path}")
-    for r in today[:3]:
-        say(f"  #{r['priority_rank']} {r['name']} -> {r['preview_url']}")
+    rejects = read_rows(cfg.out / "rejects.csv")
+    for domain in domains:
+        rows = read_rows(cfg.sheet(domain))
+        ready = [r for r in rows if r.get("wa_link")]
+        pending = [r for r in ready if (r.get("status") or "pending") == "pending"]
+        today = [r for r in pending if r.get("batch_day") == "1"]
+        flagged = read_rows(cfg.flagged_sheet(domain))
+        say(f"[{domain}] messages ready: {len(ready)} (not yet sent: {len(pending)}, batch day 1: {len(today)}),"
+            f" flagged: {len(flagged)} -> {cfg.flagged_sheet(domain)}")
+        say(f"[{domain}] sending sheet : {cfg.sheet(domain)}")
+        for r in today[:3]:
+            say(f"    #{r['priority_rank']} {r['name']} -> {r['preview_url']}")
+    say(f"Rejected rows: {len(rejects)} -> {cfg.out / 'rejects.csv'}")
     say("Next: open each wa_link on the WhatsApp Business phone, check, send; then set status=sent + sent_at.")
-    if not a.no_open and os.name == "nt" and cfg.messages_path.exists():
-        os.startfile(cfg.messages_path)  # noqa: S606 - opens the sheet in Excel
+    if not a.no_open and os.name == "nt":
+        for domain in domains:
+            if cfg.sheet(domain).exists():
+                os.startfile(cfg.sheet(domain))  # noqa: S606 - opens the sheet in Excel
     return 0
 
 

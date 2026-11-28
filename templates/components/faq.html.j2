@@ -2,7 +2,7 @@
 <section class="box faq">
 <h2>Quick answers</h2>
 {% if lead.hours %}<details><summary>What are the timings?</summary><p>{{ lead.hours }}</p></details>{% endif %}
-{% if lead.phone_e164 %}<details><summary>How do I enquire about admission?</summary><p>Call or WhatsApp <a href="tel:{{ lead.phone_e164 }}">{{ lead.phone_display }}</a>.</p></details>{% endif %}
+{% if lead.phone_e164 %}<details><summary>{{ dm.faq_enquire }}</summary><p>Call or WhatsApp <a href="tel:{{ lead.phone_e164 }}">{{ lead.phone_display }}</a>.</p></details>{% endif %}
 {% if lead.rating is not none %}<details><summary>What do people say on Google?</summary><p>Rated {{ rating }}/5{% if lead.reviews is not none %} from {{ lead.reviews_display }} reviews{% endif %}.</p></details>{% endif %}
 </section>
 {% endif %}

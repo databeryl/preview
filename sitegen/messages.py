@@ -13,9 +13,9 @@ from . import manifest as mf
 from .config import ROOT, Config
 from .parse import Lead
 
-FIELDS = ["priority_rank", "batch_day", "sr_no", "name", "area", "phone_e164", "preview_url", "message",
+FIELDS = ["priority_rank", "batch_day", "sr_no", "lead_id", "name", "area", "phone_e164", "preview_url", "message",
           "wa_link", "status", "sent_at", "notes"]
-FLAG_FIELDS = ["sr_no", "name", "reason"]
+FLAG_FIELDS = ["sr_no", "lead_id", "name", "reason"]
 MAX_LEN = 700
 BATCH = 20
 GREAT_RATING = 4.5
@@ -29,7 +29,7 @@ _env = Environment(loader=FileSystemLoader(str(ROOT / "templates" / "messages"))
 
 def render_message(lead: Lead, lang: str, sender: str, agency: str, link: str) -> str:
     """Full version first; if over MAX_LEN (long names), fall back to the short variant."""
-    t = _env.get_template(f"{lang}.txt")
+    t = _env.get_template(f"{lead.domain}/{lang}.txt")
     ctx = dict(name=lead.name, sender=sender, agency=agency, link=link, area=lead.area,
                rating=f"{lead.rating:.1f}" if lead.rating is not None else "",
                reviews=lead.reviews_display or "0",
@@ -91,8 +91,9 @@ def write_rows(path: str | Path, rows: list[dict], fields: list[str]) -> None:
 def sync_from_csv(cfg: Config, m: dict, now=None) -> None:
     """Pull user-edited status/sent_at/notes from out/messages.csv into the manifest."""
     now = now or mf.now_utc()
-    for r in read_rows(cfg.messages_path):
-        e = m["leads"].get((r.get("sr_no") or "").strip())
+    rows = [r for sheet in cfg.sheets() for r in read_rows(sheet)]
+    for r in rows:
+        e = m["leads"].get((r.get("lead_id") or r.get("sr_no") or "").strip())
         if not e or e.get("status") in mf.INACTIVE:
             continue
         st = (r.get("status") or "").strip().lower()
@@ -104,14 +105,16 @@ def sync_from_csv(cfg: Config, m: dict, now=None) -> None:
                 e[k] = r[k].strip()
 
 
-def mark_rows(cfg: Config, sr_nos: set[str], status: str) -> None:
-    rows = read_rows(cfg.messages_path)
-    if not rows:
-        return
-    for r in rows:
-        if r.get("sr_no") in sr_nos:
-            r.update(status=status, message="", wa_link="", preview_url="", priority_rank="", batch_day="")
-    write_rows(cfg.messages_path, rows, FIELDS)
+def mark_rows(cfg: Config, keys: set[str], status: str) -> None:
+    for sheet in cfg.sheets():
+        rows = read_rows(sheet)
+        hit = False
+        for r in rows:
+            if (r.get("lead_id") or r.get("sr_no")) in keys:
+                r.update(status=status, message="", wa_link="", preview_url="", priority_rank="", batch_day="")
+                hit = True
+        if hit:
+            write_rows(sheet, rows, FIELDS)
 
 
 def _sort_key(t):
@@ -122,25 +125,25 @@ def _sort_key(t):
 def generate(cfg: Config, leads: list[Lead], m: dict, lang: str) -> tuple[list[dict], list[dict]]:
     ok, flagged, inactive = [], [], []
     for lead in leads:
-        e = m["leads"].get(lead.sr_no, {})
+        e = m["leads"].get(lead.key, {})
         status = e.get("status") or "pending"
-        base = {"sr_no": lead.sr_no, "name": lead.name, "area": lead.area,
+        base = {"sr_no": lead.sr_no, "lead_id": lead.key, "name": lead.name, "area": lead.area,
                 "phone_e164": lead.phone_e164 or "", "status": status,
                 "sent_at": e.get("sent_at", ""), "notes": e.get("notes", "")}
         if status in mf.INACTIVE:
             inactive.append(base)
             continue
         if not e.get("page") or e.get("slug") != lead.slug:
-            flagged.append({"sr_no": lead.sr_no, "name": lead.name, "reason": "page not built"})
+            flagged.append({"sr_no": lead.sr_no, "lead_id": lead.key, "name": lead.name, "reason": "page not built"})
             continue
         if not lead.phone_e164:
-            flagged.append({"sr_no": lead.sr_no, "name": lead.name, "reason": "invalid phone"})
+            flagged.append({"sr_no": lead.sr_no, "lead_id": lead.key, "name": lead.name, "reason": "invalid phone"})
             continue
         link = f"{cfg.base_url}/{lead.slug}/"
         msg = render_message(lead, lang, cfg.sender, cfg.agency, link)
         errs = validate(msg, lead.name, link)
         if errs:
-            flagged.append({"sr_no": lead.sr_no, "name": lead.name, "reason": "; ".join(errs)})
+            flagged.append({"sr_no": lead.sr_no, "lead_id": lead.key, "name": lead.name, "reason": "; ".join(errs)})
             continue
         if not base["notes"] and "instagram" in lead.website_note.lower():
             base["notes"] = "Has Instagram"

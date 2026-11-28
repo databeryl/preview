@@ -10,7 +10,7 @@ from jinja2 import Environment, FileSystemLoader
 
 from . import manifest as mf
 from .config import ROOT, Config
-from .content import sample_for
+from .content import domain_copy, sample_for
 from .parse import Lead, kebab
 
 MAPS_OK = re.compile(r"^https://(www\.)?google\.[a-z.]+/maps[/?]|^https://maps\.(google\.[a-z.]+|app\.goo\.gl)/")
@@ -71,7 +71,7 @@ def render_page(lead: Lead, agency: str, year: int) -> str:
     r = lead.rating
     html = env().get_template("page.html.j2").render(
         lead=lead, agency=agency, year=year, wa=wa_page_link(lead), maps=maps_link(lead),
-        sample=sample_for(lead.theme, lead.area), mono=monogram(lead.name), domain=sample_domain(lead.name), av=asset_version(),
+        sample=sample_for(lead.theme, lead.area, lead.domain), dm=domain_copy(lead.domain, lead.name), mono=monogram(lead.name), domain=sample_domain(lead.name), av=asset_version(),
         rating=f"{r:.1f}" if r is not None else "",
         rclass=int(round((r or 0) * 2)) * 5)
     return minify(html)
@@ -92,15 +92,15 @@ def build_pages(cfg: Config, leads: list[Lead], m: dict, only: list[str] | None,
     stop_phones = {e.get("phone") for e in entries.values() if e.get("status") == "stop" and e.get("phone")}
     built, skipped = [], []
     for lead in leads:
-        if only and lead.sr_no not in only:
+        if only and lead.sr_no not in only and lead.key not in only:
             continue
-        e = entries.get(lead.sr_no, {})
+        e = entries.get(lead.key, {})
         st = e.get("status")
         if st == "stop" or (lead.phone_e164 and lead.phone_e164 in stop_phones):
-            skipped.append(lead.sr_no)
+            skipped.append(lead.key)
             continue
         if st == "pruned" and not only:
-            skipped.append(lead.sr_no)
+            skipped.append(lead.key)
             continue
         if e.get("slug") and e["slug"] != lead.slug:
             shutil.rmtree(cfg.docs / e["slug"], ignore_errors=True)
@@ -111,6 +111,7 @@ def build_pages(cfg: Config, leads: list[Lead], m: dict, only: list[str] | None,
             e = {"built_at": mf.iso(now), "status": "pending"}
         e.update(slug=lead.slug, name=lead.name, phone=lead.phone_e164 or "", flags=lead.flags,
                  page=True, last_built=mf.iso(now))
-        entries[lead.sr_no] = e
-        built.append(lead.sr_no)
+        e["domain"] = lead.domain
+        entries[lead.key] = e
+        built.append(lead.key)
     return built, skipped

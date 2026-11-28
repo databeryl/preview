@@ -20,7 +20,12 @@ Runs self-tests, builds pages, writes messages, verifies, pushes `docs/` to GitH
 `out\messages.csv`. It stops without pushing if anything is wrong: missing CSV, `SENDER` not set, a reused Sr. No., or a verify error.
 Flags: `--lang en`, `--no-push`, `--no-open`, `--accept-renames` (only when you fixed a spelling of a class name).
 
-**Never reuse a Sr. No.** Give every new class a new number, e.g. keep one master list and append rows.
+**Two domains, one command.** Coaching lists and restaurant ("hotel") lists both work with `run.py`. The domain is
+detected per row from the category, so you can even mix them. Each domain has its own page copy, photos, colour themes and
+message template, and its own sending sheet: coaching goes to `out\messages.csv`, restaurants go to `out\messages-food.csv`.
+Restaurant leads are identified as `food-<Sr. No.>` (e.g. `build.py suppress food-3`), so their numbers never clash with coaching numbers.
+
+**Never reuse a Sr. No.** within the same domain. Give every new class a new number, e.g. keep one master list and append rows.
 
 ## Daily workflow (individual steps)
 ```powershell

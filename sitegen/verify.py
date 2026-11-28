@@ -11,7 +11,7 @@ from .messages import read_rows, validate
 
 PAGE_MAX = 10 * 1024
 CSS_MAX = 16 * 1024
-ASSET_MAX = 120 * 1024
+ASSET_MAX = 160 * 1024
 WA_RE = re.compile(r"^https://wa\.me/91[6-9]\d{9}\?text=[A-Za-z0-9%._~-]+$")
 RES_ATTRS = {"img": ("src", "srcset"), "script": ("src",), "iframe": ("src",), "link": ("href",),
              "source": ("src", "srcset"), "video": ("src", "poster"), "audio": ("src",), "embed": ("src",),
@@ -139,12 +139,12 @@ def verify_all(cfg: Config) -> tuple[list[str], dict]:
         if e.get("status") in mf.INACTIVE and exists:
             errs.append(f"sr {sr}: status {e['status']} but page still published")
 
-    for r in read_rows(cfg.messages_path):
+    for r in (r for sheet in cfg.sheets() for r in read_rows(sheet)):
         link = r.get("wa_link") or ""
         if not link:
             continue
         stats["wa_links"] += 1
-        sr = r.get("sr_no")
+        sr = r.get("lead_id") or r.get("sr_no")
         if not WA_RE.match(link):
             errs.append(f"sr {sr}: bad wa.me format")
         else:

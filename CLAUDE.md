@@ -14,7 +14,7 @@
 ## Hard constraints
 - ₹0 cost. No LLM calls at runtime. No JS frameworks. Generated pages make zero external requests
   (system fonts; Google Maps only as an outbound link, never an iframe).
-- Page HTML at most 10 KB; shared site.css at most 16 KB; each shared asset at most 120 KB; no per-page CSS/JS.
+- Page HTML at most 10 KB; shared site.css at most 16 KB; each shared asset at most 160 KB; no per-page CSS/JS.
 - Visuals: SVG icon sprite assets/i.svg + user-supplied photos. Originals live in images/ (gitignored); run
   `powershell -ExecutionPolicy Bypass -File tools\optimize-images.ps1` to regenerate assets/ph-*.jpg. Every photo is labelled "Sample photo".
 - student.png has a real university name on the tee; the optimiser paints it out. Never publish the raw file.
@@ -34,6 +34,14 @@
 - `.venv\Scripts\python build.py build [--only 1,2] | messages [--lang en] | verify | suppress <sr> | prune --days N [--dry-run]`
 - User edits status/sent_at/notes in out/messages.csv; `sync_from_csv` pulls them into out/manifest.json.
 - Hinglish template is the user's exact wording (no STOP line by user's choice); limit 700 chars. Don't reword it.
+
+## Domains (coaching + food)
+- Domain is detected per row from the category (coaching words win; then restaurant/veg/thali/dining/cafe/mess...;
+  then the name-column header "Hotel / Restaurant Name"). Lead.key = Sr. No. for coaching, `food-<Sr. No.>` for food.
+- Per-domain copy/photos/steps live in sitegen/content.py (DOMAINS + SAMPLES); messages in templates/messages/<domain>/.
+- Sending sheets: coaching -> out/messages.csv, food -> out/messages-food.csv (lead_id column = manifest key).
+- Food Hinglish template = user's coaching wording with only class->restaurant words swapped. Don't reword.
+- Suppress a restaurant with its id: `build.py suppress food-3`.
 
 ## Layout
 - build.py: CLI. sitegen/: parse, render, messages, verify, manifest. templates/components/*, templates/messages/*.

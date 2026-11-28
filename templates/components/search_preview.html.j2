@@ -1,7 +1,7 @@
 {% from "components/icon.j2" import ic with context %}
 <section class="box">
 <p class="tag">Preview · sample web address</p>
-<h2>How parents could find you on Google</h2>
+<h2>{{ dm.find_title }}</h2>
 <div class="serp">
 <div class="q">{{ ic("search") }}<span>{{ lead.category|lower }}{% if lead.area %} in {{ lead.area }}{% endif %}</span></div>
 <div class="res">

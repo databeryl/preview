@@ -55,7 +55,13 @@ $jobs = @(
     @{ f = "group.png";    name = "ph-group";    widths = @(800) },
     @{ f = "study3d.png";  name = "ph-study";    widths = @(720) },
     @{ f = "student.png";  name = "ph-student";  widths = @(640); scrub = @(455, 442, 612, 622) },
-    @{ f = "notebook.png"; name = "ph-notebook"; widths = @(1000) }
+    @{ f = "notebook.png"; name = "ph-notebook"; widths = @(1000) },
+    @{ f = "food-hero.png";    name = "ph-food-hero";    widths = @(800, 1376) },
+    @{ f = "food-feature.png"; name = "ph-food-feature"; widths = @(640) },
+    @{ f = "food-family.png";  name = "ph-food-family";  widths = @(800) },
+    @{ f = "food-kitchen.png"; name = "ph-food-kitchen"; widths = @(800) },
+    @{ f = "food-spread.png";  name = "ph-food-spread";  widths = @(720) },
+    @{ f = "food-texture.png"; name = "ph-food-texture"; widths = @(1000) }
 )
 foreach ($j in $jobs) {
     $srcPath = Join-Path (Resolve-Path $Src) $j.f

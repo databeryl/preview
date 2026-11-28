@@ -19,8 +19,8 @@ def cmd_build(cfg: Config, only: list[str] | None = None, now=None, accept_renam
     m = mf.load(cfg.manifest_path)
     # A Sr. No. is the lead's identity: reusing one for a different class would hand it the old
     # lead's history (sent / STOP). Refuse unless explicitly told it's only a spelling fix.
-    clash = [(l.sr_no, m["leads"][l.sr_no].get("name", ""), l.name) for l in leads
-             if l.sr_no in m["leads"] and m["leads"][l.sr_no].get("name") not in (None, "", l.name)]
+    clash = [(l.key, m["leads"][l.key].get("name", ""), l.name) for l in leads
+             if l.key in m["leads"] and m["leads"][l.key].get("name") not in (None, "", l.name)]
     if clash and not accept_renames:
         print(f"build: REFUSED - {len(clash)} Sr. No. value(s) now belong to a different class name:")
         for sr, old_name, new_name in clash[:10]:
@@ -31,7 +31,7 @@ def cmd_build(cfg: Config, only: list[str] | None = None, now=None, accept_renam
     write_rejects(rejects, cfg.out / "rejects.csv")
     built, skipped = build_pages(cfg, leads, m, only, now)
     mf.save(m, cfg.manifest_path)
-    flagged = [f"{l.sr_no}:{','.join(l.flags)}" for l in leads if l.flags and l.sr_no in built]
+    flagged = [f"{l.sr_no}:{','.join(l.flags)}" for l in leads if l.flags and l.key in built]
     print(f"build: {len(built)} pages, {len(skipped)} skipped (stop/pruned), {len(rejects)} rejects")
     if flagged:
         print("flagged:", " ".join(flagged))
@@ -42,12 +42,14 @@ def cmd_messages(cfg: Config, lang: str) -> int:
     leads, _ = load_leads(cfg.leads_csv, cfg.salt)
     m = mf.load(cfg.manifest_path)
     sync_from_csv(cfg, m)
-    rows, flagged = generate(cfg, leads, m, lang)
-    write_rows(cfg.messages_path, rows, FIELDS)
-    write_rows(cfg.out / "messages_flagged.csv", flagged, FLAG_FIELDS)
+    for domain in sorted({l.domain for l in leads}):
+        rows, flagged = generate(cfg, [l for l in leads if l.domain == domain], m, lang)
+        write_rows(cfg.sheet(domain), rows, FIELDS)
+        write_rows(cfg.flagged_sheet(domain), flagged, FLAG_FIELDS)
+        ready = sum(1 for r in rows if r.get("wa_link"))
+        print(f"messages[{domain}/{lang}]: {ready} ready, {len(flagged)} flagged, {len(rows) - ready} inactive"
+              f" -> {cfg.sheet(domain).name}")
     mf.save(m, cfg.manifest_path)
-    ready = sum(1 for r in rows if r.get("wa_link"))
-    print(f"messages[{lang}]: {ready} ready, {len(flagged)} flagged, {len(rows) - ready} inactive")
     if not cfg.base_url:
         print("WARNING: BASE_URL empty in .env")
     if cfg.sender in ("", SENDER_PLACEHOLDER):
@@ -73,11 +75,13 @@ def cmd_suppress(cfg: Config, sr_no: str, now=None) -> int:
     sync_from_csv(cfg, m, now)
     e = m["leads"].get(sr_no)
     if e is None:
-        lead = next((l for l in load_leads(cfg.leads_csv, cfg.salt)[0] if l.sr_no == sr_no), None)
+        lead = next((l for l in load_leads(cfg.leads_csv, cfg.salt)[0] if sr_no in (l.key, l.sr_no)), None)
         if lead is None:
-            print(f"suppress: sr_no {sr_no} not found")
+            print(f"suppress: {sr_no} not found (restaurant leads use ids like food-3)")
             return 1
-        e = m["leads"][sr_no] = {"slug": lead.slug, "name": lead.name, "phone": lead.phone_e164 or ""}
+        sr_no = lead.key
+        e = m["leads"].get(sr_no) or {"slug": lead.slug, "name": lead.name, "phone": lead.phone_e164 or ""}
+        m["leads"][sr_no] = e
     if e.get("slug"):
         shutil.rmtree(cfg.docs / e["slug"], ignore_errors=True)
     e.update(status="stop", page=False, status_updated=mf.iso(now))
